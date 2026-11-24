@@ -6,10 +6,12 @@
 // - El idioma se recuerda en localStorage; la primera vez se toma del idioma del sistema.
 // - En el HTML: data-i18n="clave" (texto), data-i18n-html (con <b>…, solo textos propios),
 //   data-i18n-title (title), data-i18n-ph (placeholder).
-// - I18N.switcher(elemento) pinta el botón ES | EN.
+// - I18N.switcher(elemento) pinta las pestañas Español | English (un idioma cada vez).
 
 const I18N = {
   LANGS: ['es', 'en'],
+  /** Nombre de cada idioma en su propio idioma, para las pestañas. */
+  NAMES: { es: 'Español', en: 'English' },
   lang: 'es',
   dict: { es: {}, en: {} },
   key: 'addon',
@@ -58,15 +60,17 @@ const I18N = {
     for (const el of root.querySelectorAll('[data-i18n-ph]')) el.placeholder = I18N.t(el.dataset.i18nPh);
   },
 
-  /** Botón ES | EN dentro de `el`. */
+  /** Pestañas Español | English dentro de `el`. */
   switcher(el) {
     el.classList.add('lang-switch');
+    el.setAttribute('role', 'tablist');
     const paint = () => {
       el.innerHTML = '';
       for (const l of I18N.LANGS) {
         const b = document.createElement('button');
         b.type = 'button';
-        b.textContent = l.toUpperCase();
+        b.textContent = I18N.NAMES[l] ?? l.toUpperCase();
+        b.setAttribute('role', 'tab');
         b.className = l === I18N.lang ? 'on' : '';
         b.setAttribute('aria-pressed', String(l === I18N.lang));
         b.onclick = () => I18N.set(l);
