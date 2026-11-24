@@ -24,6 +24,16 @@ const AddOnLogic = {
   METER_TABLE,
   FLOOR_DB,
   TARGET_DB: -12,
+  /** Objetivos elegibles: picos (peak) o media aproximada (avg), en dBFS. El primero es el de siempre. */
+  TARGETS: [
+    { id: 'peak12', mode: 'peak', db: -12, key: 'tgPeak12' },
+    { id: 'peak10', mode: 'peak', db: -10, key: 'tgPeak10' },
+    { id: 'peak6', mode: 'peak', db: -6, key: 'tgPeak6' },
+    { id: 'avg18', mode: 'avg', db: -18, key: 'tgAvg18' },
+    { id: 'avg20', mode: 'avg', db: -20, key: 'tgAvg20' },
+  ],
+  /** Con objetivo de media, el trim nunca deja los picos por encima de esto. */
+  PEAK_GUARD_DB: -1,
   TOLERANCE_DB: 2,
   /** El trim de entrada de LUNA llega hasta +12 dB (taper "+12"). */
   TRIM_MAX_DB: 12,
@@ -301,14 +311,24 @@ const AddOnLogic = {
   startMeasurement(track) {
     let maxLevel = 0;
     let clipped = false;
+    let energy = 0;
+    let reads = 0;
     // LUNA mantiene encendido el indicador de saturación y un add-on no puede apagarlo, así que
     // solo cuenta si se enciende DURANTE la medición (o si el nivel llega a 0 dBFS).
     // Ojo: LUNA solo envía el medidor mientras alguien lo escucha; main.js lo escucha siempre,
     // así que este valor de partida está al día.
     const clipBefore = (track.meter.clip.value ?? []).map((c) => !!c);
-    const read = () => {
+    const read = (countAvg = true) => {
       // Solo `level`: el `peak` de LUNA es un pico retenido y puede traer un valor de antes de medir.
-      for (const l of track.meter.level.value ?? []) if (typeof l === 'number' && l > maxLevel) maxLevel = l;
+      let loud = 0;
+      for (const l of track.meter.level.value ?? []) {
+        if (typeof l !== 'number') continue;
+        if (l > maxLevel) maxLevel = l;
+        if (l > loud) loud = l;
+      }
+      // Media aproximada: cada lectura (~30 por segundo) cuenta como una senoide de su pico; se ignora el silencio.
+      const db = AddOnLogic.meterToDb(loud);
+      if (countAvg && typeof db === 'number') { energy += 10 ** (db / 10) / 2; reads++; }
       (track.meter.clip.value ?? []).forEach((c, i) => {
         if (c && !clipBefore[i]) clipped = true;
       });
@@ -316,10 +336,10 @@ const AddOnLogic = {
     const off = track.meter.onChange(read);
     return {
       stop() {
-        read(); // los avisos del medidor llegan un instante tarde: última lectura del valor actual
+        read(false); // los avisos llegan un instante tarde: última lectura para el pico (no cuenta para la media, ya se contó)
         off();
         if (maxLevel >= 0.999) clipped = true;
-        return { peakDb: AddOnLogic.meterToDb(maxLevel), clipped };
+        return { peakDb: AddOnLogic.meterToDb(maxLevel), avgDb: reads ? 10 * Math.log10(energy / reads) : undefined, clipped };
       },
     };
   },
@@ -329,8 +349,8 @@ const AddOnLogic = {
    * status: 'none' (sin señal) | 'clip' | 'hot' | 'ok' | 'low'.
    * preampChangeDb: cuánto girar el previo (+ subir, - bajar), redondeado a 1 dB.
    */
-  analyze({ peakDb, clipped, trimDb = 0, gainDb, range = AddOnLogic.defaultRange(), source = 'mic', targetDb = AddOnLogic.TARGET_DB, toleranceDb = AddOnLogic.TOLERANCE_DB }) {
-    const r = AddOnLogic.analyzeLevel({ peakDb, clipped, trimDb, source, targetDb, toleranceDb });
+  analyze({ peakDb, avgDb, clipped, trimDb = 0, gainDb, range = AddOnLogic.defaultRange(), source = 'mic', mode = 'peak', targetDb = AddOnLogic.TARGET_DB, toleranceDb = AddOnLogic.TOLERANCE_DB }) {
+    const r = AddOnLogic.analyzeLevel({ peakDb, avgDb, clipped, trimDb, source, mode, targetDb, toleranceDb });
     if (typeof gainDb !== 'number') return r;
     r.gainDb = gainDb;
     r.range = range;
@@ -345,18 +365,25 @@ const AddOnLogic = {
   },
 
   /** El cálculo de analyze() sin saber la ganancia del previo. */
-  analyzeLevel({ peakDb, clipped, trimDb, source, targetDb, toleranceDb }) {
+  analyzeLevel({ peakDb, avgDb, clipped, trimDb, source, mode = 'peak', targetDb, toleranceDb }) {
     if (typeof peakDb !== 'number' && !clipped) {
-      return { status: 'none', title: tr('tNone'), advice: AddOnLogic.noSignalAdvice(source) };
+      return { status: 'none', mode, targetDb, title: tr('tNone'), advice: AddOnLogic.noSignalAdvice(source) };
     }
     // El medidor está después del trim: deshacemos el trim para saber el nivel real en el conversor.
     const converterDb = typeof peakDb === 'number' ? peakDb - trimDb : 0;
-    const change = Math.round(targetDb - converterDb);
+    const avgMode = mode === 'avg' && typeof avgDb === 'number';
+    const levelDb = avgMode ? avgDb - trimDb : converterDb; // lo que se compara con el objetivo
+    let change = Math.round(targetDb - levelDb);
+    // Con objetivo de media, no pedir tanta ganancia que los picos pasen del límite.
+    const guarded = avgMode && change > AddOnLogic.PEAK_GUARD_DB - converterDb;
+    if (guarded) change = Math.floor(AddOnLogic.PEAK_GUARD_DB - converterDb);
+    const base = { mode: avgMode ? 'avg' : 'peak', targetDb, levelDb, converterDb, guarded };
+    const guardNote = guarded ? tr('aPeakGuard', { db: AddOnLogic.PEAK_GUARD_DB }) : '';
     if (clipped || converterDb >= -0.5) {
       const down = Math.max(6, -change);
       return {
+        ...base,
         status: 'clip',
-        converterDb,
         preampChangeDb: -down,
         title: tr('tClip'),
         advice: tr('aClip', { down }) + (source === 'hiz' ? tr('aClipHiz') : ''),
@@ -364,28 +391,30 @@ const AddOnLogic = {
     }
     if (Math.abs(change) <= toleranceDb) {
       return {
+        ...base,
         status: 'ok',
-        converterDb,
         preampChangeDb: 0,
         title: tr('tOk'),
-        advice: tr('aOk', { peak: AddOnLogic.formatDb(converterDb), target: targetDb }),
+        advice: avgMode
+          ? tr('aOkAvg', { avg: AddOnLogic.formatDb(levelDb), target: targetDb })
+          : tr('aOk', { peak: AddOnLogic.formatDb(converterDb), target: targetDb }),
       };
     }
     if (change < 0) {
       return {
+        ...base,
         status: 'hot',
-        converterDb,
         preampChangeDb: change,
         title: tr('tHot'),
         advice: tr('aHot', { db: -change }),
       };
     }
     return {
+      ...base,
       status: 'low',
-      converterDb,
       preampChangeDb: change,
       title: tr('tLow'),
-      advice: tr('aLow', { db: change }),
+      advice: tr('aLow', { db: change }) + guardNote,
     };
   },
 
@@ -397,12 +426,15 @@ const AddOnLogic = {
 
 
   /**
-   * Trim digital que deja los picos en el objetivo, limitado al rango del trim.
+   * Trim digital que deja el nivel (picos o media, según el objetivo) en el objetivo, limitado al
+   * rango del trim. Con objetivo de media, los picos nunca pasan de PEAK_GUARD_DB.
    * undefined cuando no tiene sentido (sin señal o saturando).
    */
-  trimSuggestion(result, targetDb = AddOnLogic.TARGET_DB) {
+  trimSuggestion(result, targetDb = result?.targetDb ?? AddOnLogic.TARGET_DB) {
     if (!result || result.status === 'none' || result.status === 'clip') return undefined;
-    const want = Math.round((targetDb - result.converterDb) * 10) / 10;
+    const level = result.levelDb ?? result.converterDb;
+    let want = Math.round((targetDb - level) * 10) / 10;
+    if (result.mode === 'avg') want = Math.min(want, Math.floor((AddOnLogic.PEAK_GUARD_DB - result.converterDb) * 10) / 10);
     return Math.min(AddOnLogic.TRIM_MAX_DB, Math.max(AddOnLogic.TRIM_MIN_DB, want));
   },
 

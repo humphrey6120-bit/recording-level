@@ -521,3 +521,46 @@ describe('Inglés', () => {
     expect(L.analyze({ peakDb: -18, clipped: false }).title).toBe('Demasiado bajo');
   });
 });
+
+describe('Objetivo elegible (picos o media)', () => {
+  it('objetivo de media a -18: compara la media, no el pico', () => {
+    const r = L.analyze({ peakDb: -14, avgDb: -26, clipped: false, mode: 'avg', targetDb: -18 });
+    expect(r).toMatchObject({ status: 'low', mode: 'avg', preampChangeDb: 8, guarded: false });
+    expect(L.trimSuggestion(r)).toBe(8); // media -26 + 8 = -18; picos -14 + 8 = -6
+  });
+
+  it('con media, el trim no deja los picos por encima de -1 dBFS', () => {
+    const r = L.analyze({ peakDb: -6, avgDb: -26, clipped: false, mode: 'avg', targetDb: -18 });
+    expect(r.guarded).toBe(true);
+    expect(r.preampChangeDb).toBe(5); // -6 + 5 = -1
+    expect(r.advice).toContain('Lo limito para que los picos no pasen de -1 dBFS.');
+    expect(L.trimSuggestion(r)).toBe(5);
+  });
+
+  it('media en el objetivo: consejo propio', () => {
+    const r = L.analyze({ peakDb: -8, avgDb: -18.5, clipped: false, mode: 'avg', targetDb: -18 });
+    expect(r.status).toBe('ok');
+    expect(r.advice).toContain('Tu media llega a -18.5 dBFS');
+  });
+
+  it('objetivo de picos a -6: como siempre, pero con otro número', () => {
+    const r = L.analyze({ peakDb: -12, avgDb: -20, clipped: false, mode: 'peak', targetDb: -6 });
+    expect(r).toMatchObject({ status: 'low', preampChangeDb: 6 });
+    expect(L.trimSuggestion(r)).toBe(6);
+  });
+
+  it('sin media medida, el modo media cae al pico', () => {
+    const r = L.analyze({ peakDb: -24, clipped: false, mode: 'avg', targetDb: -18 });
+    expect(r.mode).toBe('peak');
+    expect(r.preampChangeDb).toBe(6);
+  });
+
+  it('la medición calcula la media de las lecturas del medidor', async () => {
+    const { engine, track } = await connected();
+    const m = L.startMeasurement(track);
+    for (const db of [-12, -12, -18, -18]) await pushMeter(engine, L.dbToMeter(db));
+    const r = m.stop();
+    expect(r.peakDb).toBeCloseTo(-12, 1);
+    expect(r.avgDb).toBeCloseTo(10 * Math.log10((10 ** -1.2 / 2 + 10 ** -1.8 / 2) / 2), 0);
+  });
+});

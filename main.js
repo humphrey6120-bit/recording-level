@@ -12,6 +12,8 @@
 const $ = (id) => document.getElementById(id);
 const L = AddOnLogic;
 const t = (k, p) => I18N.t(k, p);
+/** El objetivo elegido en el desplegable (picos o media). */
+const target = () => L.TARGETS.find((x) => x.id === $('target')?.value) ?? L.TARGETS[0];
 let statusFn = () => t('connecting'); // el estado se guarda como función para traducirlo al cambiar de idioma
 const setStatus = (fn) => { statusFn = fn; const txt = fn(); $('status').textContent = txt; $('status').title = txt; };
 const MEASURE_SECONDS = 5;
@@ -117,7 +119,15 @@ class Strip {
       s.textContent = db;
       ticks.prepend(s); // 0 dB el primero: su etiqueta se alinea a la derecha
     }
-    this.q('.target').style.left = `calc(${L.dbToMeter(L.TARGET_DB) * 100}% - 1px)`;
+    this.paintTarget();
+  }
+
+  /** La marca amarilla del medidor, en el objetivo elegido. */
+  paintTarget() {
+    const tg = target();
+    const mark = this.q('.target');
+    mark.style.left = `calc(${L.dbToMeter(tg.db) * 100}% - 1px)`;
+    mark.title = t(tg.key);
   }
 
   paintHeader() {
@@ -332,7 +342,8 @@ function renderDetail() {
     add('h3', r.status, `${L.shortResult(r).icon} ${name}: ${r.title}`);
     if (r.status !== 'none') {
       const g = typeof r.gainDb === 'number' ? t('dMeasuredWith', { gain: r.gainDb }) : '';
-      add('p', 'hint', t('dPeak', { peak: L.formatDb(r.converterDb), target: L.TARGET_DB, trim: L.formatDb(L.trimDb(tk)), gain: g }));
+      add('p', 'hint', t('dPeak', { peak: L.formatDb(r.converterDb), target: r.targetDb ?? L.TARGET_DB, trim: L.formatDb(L.trimDb(tk)), gain: g }));
+      if (r.mode === 'avg') add('p', 'hint', t('dLevel', { avg: L.formatDb(r.levelDb) }));
     }
     add('p', '', r.advice);
   }
@@ -344,10 +355,10 @@ function renderDetail() {
   }
   const row = add('div', 'row');
   const suggestion = L.trimSuggestion(r);
-  if ($('autoTrim').checked) add('span', 'hint', t('dAutoOn'), row);
+  add('span', 'hint', t('dAutoOn'), row);
   add('span', 'hint', suggestion === undefined
     ? t('dTrimNA')
-    : t('dTrimFor', { target: L.TARGET_DB, db: L.formatDb(suggestion), hint: r.status !== 'ok' ? t('dTrimHint') : '' }), row);
+    : t('dTrimFor', { target: r.targetDb ?? L.TARGET_DB, db: L.formatDb(suggestion), hint: r.status !== 'ok' ? t('dTrimHint') : '' }), row);
   if (suggestion !== undefined) {
     const apply = add('button', '', t('dApply'), row);
     apply.onclick = () => run(() => L.applyTrim(session, tk, suggestion), () => t('dApplied', { name }));
@@ -401,14 +412,16 @@ async function measure() {
     const alive = picked.filter((s) => strips.get(s.id) === s); // por si una pista desapareció mientras medía
     picked.forEach((s, i) => {
       if (!alive.includes(s)) return;
-      s.lastInput = { ...results[i], trimDb: L.trimDb(s.track), gainDb: gains[i], range: s.range(), source: 'any' }; // para retraducir el consejo
+      const tg = target();
+      s.lastInput = { ...results[i], trimDb: L.trimDb(s.track), gainDb: gains[i], range: s.range(), source: 'any', mode: tg.mode, targetDb: tg.db }; // para retraducir el consejo
       s.setResult(L.analyze(s.lastInput));
     });
     if (!strips.has(selectedId) && picked[0]) select(picked[0].id);
     const sname = session.name.value ?? session.uid;
     const parts = [() => t('stMeasured', { name: sname, n: picked.length })];
-    for (const s of alive) s.autoArgs = $('autoTrim').checked ? [s.result, L.trimDb(s.track)] : undefined;
-    if ($('autoTrim').checked) {
+    // El trim automático va siempre: cada medición deja cada pista en el objetivo elegido.
+    for (const s of alive) s.autoArgs = [s.result, L.trimDb(s.track)];
+    {
       const plan = L.autoTrimPlan(alive.map((s) => ({ track: s.track, result: s.result })));
       if (plan.length) {
         await L.applyTrims(session, plan);
@@ -502,8 +515,25 @@ async function connect() {
   });
 
   $('measure').onclick = measure;
-  $('autoTrim').checked = store.get('autoTrim', '0') === '1';
-  $('autoTrim').onchange = () => { store.set('autoTrim', $('autoTrim').checked ? '1' : '0'); renderDetail(); };
+  const fillTargets = () => {
+    const sel = $('target');
+    const v = sel.value || store.get('target', 'peak12');
+    sel.innerHTML = '';
+    for (const x of L.TARGETS) {
+      const o = document.createElement('option');
+      o.value = x.id;
+      o.textContent = t(x.key);
+      sel.appendChild(o);
+    }
+    sel.value = L.TARGETS.some((x) => x.id === v) ? v : 'peak12';
+  };
+  fillTargets();
+  I18N.onChange(fillTargets);
+  $('target').onchange = () => {
+    store.set('target', $('target').value);
+    for (const s of strips.values()) s.paintTarget();
+    renderDetail();
+  };
   for (;;) {
     try {
       luna = await Luna.connect();

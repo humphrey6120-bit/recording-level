@@ -27,6 +27,7 @@
     header .actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
     header .auto { font-size: 10px; color: var(--muted); white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 4px; }
     header .auto input { margin: 0; accent-color: var(--accent); }
+    header .auto select { font: 600 10px -apple-system; background: #26262b; color: #ddd; border: 1px solid #3c3c44; border-radius: 4px; padding: 2px 4px; }
     .lang-switch { display: flex; justify-content: flex-end; }
     .lang-switch button { font: 700 10px -apple-system; background: #26262b; color: #888; border: 1px solid #3c3c44; padding: 2px 7px; border-radius: 0; }
     .lang-switch button:first-child { border-radius: 4px 0 0 4px; } .lang-switch button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
@@ -113,8 +114,8 @@
     <div class="actions">
       <div id="lang"></div>
       <button id="measure" class="primary" disabled data-i18n="measure">● Medir</button>
-      <label class="auto" data-i18n-title="autoTrimTitle" title="Después de cada medición pone en cada pista el trim que deja los picos en -12 dBFS (máximo +12 dB). No toca las que saturan.">
-        <input type="checkbox" id="autoTrim"> <span data-i18n="autoTrim">Trim automático</span>
+      <label class="auto" data-i18n-title="targetTitle" title="Al pulsar Medir, el trim de cada pista se ajusta solo a este objetivo">
+        <span data-i18n="target">Objetivo</span> <select id="target"></select>
       </label>
     </div>
   </header>
