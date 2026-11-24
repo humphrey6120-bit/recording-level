@@ -79,7 +79,12 @@ class Strip {
   async load() {
     const t = this.track;
     await Promise.all([t.loadStrip(), t.controls.load()]);
-    const paintClip = () => this.q('.clip').classList.toggle('on', (t.meter.clip.value ?? []).some(Boolean));
+    const paintClip = () => {
+      const on = (t.meter.clip.value ?? []).some(Boolean);
+      const db = this.q('.db');
+      db.classList.toggle('clipped', on);
+      db.title = on ? 'CLIP' : I18N.t('peakTitle');
+    };
     const trimControl = L.trimControls(t)[0];
     this.releases.push(
       t.name.onChange(() => this.paintHeader()),
