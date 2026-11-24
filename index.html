@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ganancia</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --accent: #F7C449; --ok: #3ec46d; --warn: #e6a23c; --bad: #e5484d; --muted: #8a8a90;
+      --bg: #121214; --panel: #1a1a1d; --strip: #202024; --strip-edge: #2e2e34; --well: #0d0d0f;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: #ddd; font: 12px -apple-system, Helvetica, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+    button { font: 600 12px -apple-system, Helvetica; background: #2a2a2f; color: #ddd; border: 1px solid #3c3c44; border-radius: 5px; padding: 6px 10px; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: default; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .hint { color: var(--muted); font-size: 11px; }
+    .hint.warn { color: var(--warn); }
+    .hint:empty { display: none; }
+
+    /* Barra superior: estado, pasos y el botón Medir. */
+    header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #1c1c20; border-bottom: 1px solid #2c2c32; }
+    header .steps { flex: 1; min-width: 0; line-height: 1.35; }
+    header .steps b { color: var(--accent); }
+    #status { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #measure { padding: 9px 16px; font-size: 13px; white-space: nowrap; }
+    header .actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+    header .auto { font-size: 10px; color: var(--muted); white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    header .auto input { margin: 0; accent-color: var(--accent); }
+    #warnings { padding: 6px 12px 0; }
+
+    /* Panel del knob: la ganancia del previo de la pista seleccionada. */
+    #knobPanel { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 8px 14px;
+                 background: radial-gradient(circle at 90px 50%, #2a2622, #18171a 70%); border-bottom: 1px solid #2c2c32; }
+    #knob { width: 168px; height: 168px; flex: 0 0 auto; }
+    #knob .scale line { stroke: #cfc8b8; stroke-width: 1.4; stroke-linecap: round; }
+    #knob .scale line.major { stroke-width: 2.2; }
+    #knob .scale text { fill: #cfc8b8; font: 700 10px Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central; }
+    #knob .rotor { transition: transform .08s linear; }
+    #knob .tmark { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(247,196,73,.8)); transition: transform .2s ease-out; }
+    #knobPanel.off #knob .body { opacity: .35; filter: grayscale(.8); }
+    #knobPanel .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    #kName { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #kName .in { color: var(--accent); font: 600 11px Menlo, monospace; margin-left: 6px; }
+    #kGain { font: 700 30px Menlo, monospace; color: #f2ede2; letter-spacing: -.02em; }
+    #kGain small { font-size: 14px; color: var(--muted); margin-left: 3px; }
+    #kChips { display: flex; gap: 4px; flex-wrap: wrap; }
+    #kChips span { font: 700 9px -apple-system; letter-spacing: .06em; padding: 3px 6px; border-radius: 3px; background: #26262b; color: #5d5d64; }
+    #kChips span.on { background: #b33; color: #fff; }
+    #kChips span.on.phantom { background: var(--warn); color: #000; }
+    #kTarget { font-size: 12px; min-height: 16px; }
+    #kTarget.ok { color: var(--ok); } #kTarget.go { color: var(--accent); }
+    #kCal { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    #kCal button { padding: 3px 8px; font-size: 11px; }
+
+    /* Las pistas: una fila por pista, con medidor horizontal. */
+    #mixer { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+    #empty { margin: auto; text-align: center; max-width: 320px; }
+    .strip { flex: 0 0 auto; background: linear-gradient(#24242a, var(--strip)); border: 1px solid var(--strip-edge);
+             border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+    .strip.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .strip.excluded { opacity: .55; }
+    .strip .top, .strip .bot { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .strip .include { padding: 3px 7px; font-size: 10px; letter-spacing: .06em; flex: 0 0 64px; }
+    .strip .include.on { background: #b33; border-color: #d44; color: #fff; }
+    .name { background: #e9e3c9; color: #111; font-weight: 700; border-radius: 3px; padding: 2px 6px; max-width: 120px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .input { font: 600 10px Menlo, monospace; color: var(--accent); white-space: nowrap; }
+    .input.nopre { color: var(--muted); }
+    /* La ganancia y el pico comparten ancho: el medidor acaba justo donde empieza el recuadro rojo. */
+    .gain, .db { flex: 0 0 64px; width: 64px; }
+    .gain { font: 700 11px Menlo, monospace; color: #fff; background: #8e1a15; border-radius: 3px; padding: 3px 0; white-space: nowrap; text-align: center; }
+    .gain.none { background: #26262b; color: var(--muted); }
+
+    .clip { flex: 0 0 64px; align-self: flex-start; text-align: center; font: 700 10px -apple-system; letter-spacing: .06em; padding: 7px 0; border-radius: 3px; background: #2a1414; color: #6b3b3b; }
+    .clip.on { background: var(--bad); color: #fff; box-shadow: 0 0 6px var(--bad); }
+    /* Medidor horizontal, movido con transform (docs/DRAWING.md). */
+    .meterwrap { flex: 1; min-width: 80px; display: flex; flex-direction: column; gap: 1px; }
+    .meter { position: relative; height: 24px; background: var(--well); border: 1px solid #000; border-radius: 3px; overflow: hidden; }
+    .meter .fill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); will-change: transform;
+                   background: linear-gradient(to right, #3fae5a 0 64%, #e6c25a 64% 91%, #d44 91%); }
+    .meter .hold { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: #eee; transform: translateX(0); will-change: transform; }
+    .meter .target { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+    .ticks { position: relative; height: 13px; font-size: 10px; color: var(--muted); }
+    .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+    .ticks span:first-child { transform: translateX(-100%); }
+    .db { align-self: flex-start; text-align: center; font: 700 14px Menlo, monospace; background: var(--well); border-radius: 3px; padding: 4px 0; }
+    .res { margin-left: auto; white-space: nowrap; overflow: hidden; min-width: 0; }
+    .res .text { font: 700 11px Menlo, monospace; }
+    .res .text.ok { color: var(--ok); } .res .text.low, .res .text.hot { color: var(--warn); } .res .text.clip, .res .text.none { color: var(--bad); }
+    .trim { flex: 0 0 auto; text-align: right; font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .trim b { color: #ddd; font: 600 10px Menlo, monospace; }
+
+    /* Detalle de la pista seleccionada */
+    #detail { flex: 0 0 auto; border-top: 1px solid #2c2c32; background: var(--panel); padding: 10px 12px; min-height: 80px; }
+    #detail h3 { margin: 0 0 4px; font-size: 14px; }
+    #detail h3.ok { color: var(--ok); } #detail h3.low, #detail h3.hot { color: var(--warn); } #detail h3.clip, #detail h3.none { color: var(--bad); }
+    #detail p { margin: 3px 0; line-height: 1.4; }
+    #detail .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="steps">
+      <div><b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar durante <span id="secs">5</span> s · <b>3</b> Gira la rueda de la Apollo hasta la marca amarilla del knob y repite</div>
+      <div id="status">conectando…</div>
+    </div>
+    <div class="actions">
+      <button id="measure" class="primary" disabled>● Medir</button>
+      <label class="auto" title="Después de cada medición pone en cada pista el trim que deja los picos en -12 dBFS (máximo +12 dB). No toca las que saturan.">
+        <input type="checkbox" id="autoTrim"> Trim automático
+      </label>
+    </div>
+  </header>
+  <div id="warnings" class="hint warn"></div>
+
+  <!-- El knob: main.js dibuja la escala, las estrías y lo gira según la ganancia del previo. -->
+  <div id="knobPanel" class="off">
+    <svg id="knob" viewBox="0 0 220 220" aria-hidden="true">
+      <defs>
+        <!-- Granate "oxblood" brillante, como la baquelita de un knob Marconi -->
+        <radialGradient id="kSkirt" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#9a3530"/><stop offset=".45" stop-color="#5e1512"/><stop offset="1" stop-color="#2a0505"/>
+        </radialGradient>
+        <radialGradient id="kFace" cx="42%" cy="36%" r="72%">
+          <stop offset="0" stop-color="#7d2420"/><stop offset=".6" stop-color="#4f100e"/><stop offset="1" stop-color="#330707"/>
+        </radialGradient>
+        <linearGradient id="kWing" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#2c0605"/><stop offset=".3" stop-color="#7a221e"/><stop offset=".5" stop-color="#a5403a"/>
+          <stop offset=".7" stop-color="#6a1a17"/><stop offset="1" stop-color="#260404"/>
+        </linearGradient>
+        <radialGradient id="kShadow" cx="50%" cy="50%" r="50%">
+          <stop offset=".72" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g class="scale"></g>
+      <line class="tmark" x1="110" y1="43" x2="110" y2="27" opacity="0"/>
+      <g class="body">
+        <circle cx="114" cy="117" r="66" fill="url(#kShadow)"/>
+        <!-- Falda redonda y lisa con su bisel -->
+        <circle cx="110" cy="110" r="58" fill="url(#kSkirt)" stroke="#170202" stroke-width="1.5"/>
+        <circle cx="110" cy="110" r="51" fill="url(#kFace)" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+        <g class="rotor">
+          <!-- Sombra de la aleta sobre la cara -->
+          <path d="M113 50 C116 60 124 72 125 84 L125 150 C125 160 119 166 113 166 C107 166 101 160 101 150 L101 84 C102 72 110 60 113 50 Z" fill="#000" opacity=".35"/>
+          <!-- La aleta: punta arriba (el indicador), extremo redondeado abajo -->
+          <path d="M110 46 C113 56 121 68 122 80 L122 148 C122 158 116 163 110 163 C104 163 98 158 98 148 L98 80 C99 68 107 56 110 46 Z"
+                fill="url(#kWing)" stroke="#140101" stroke-width="1.2"/>
+          <path d="M106 84 L106 146" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
+          <line x1="110" y1="54" x2="110" y2="84" stroke="#f3ede0" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+        <!-- Brillo fijo (la luz no gira con el knob) -->
+        <ellipse cx="92" cy="84" rx="30" ry="14" fill="#fff" opacity=".10" transform="rotate(-32 92 84)"/>
+        <ellipse cx="86" cy="80" rx="10" ry="4" fill="#fff" opacity=".18" transform="rotate(-32 86 80)"/>
+      </g>
+    </svg>
+    <div class="info">
+      <div id="kName">—</div>
+      <div id="kGain">—<small>dB</small></div>
+      <div id="kChips"><span class="phantom">48V</span><span class="pad">PAD</span><span class="lowcut">LOW CUT</span><span class="phase">Ø</span></div>
+      <div id="kTarget" class="hint"></div>
+      <div id="kCal"></div>
+    </div>
+  </div>
+
+  <div id="mixer"><div id="empty" class="hint">Esperando a LUNA…</div></div>
+
+  <div id="detail"><p class="hint">Pulsa una pista para ver el consejo completo y el trim.</p></div>
+
+  <!-- Plantilla de una fila: main.js la copia para cada pista. -->
+  <template id="stripTemplate">
+    <section class="strip">
+      <div class="top">
+        <button class="include" title="Incluir esta pista al medir">MEDIR</button>
+        <div class="name"></div>
+        <div class="input"></div>
+        <div class="res"><span class="icon"></span> <span class="text"></span></div>
+        <div class="trim">Trim <b class="trimval">0.0</b></div>
+        <div class="gain none" title="Ganancia del previo de la Apollo">—</div>
+      </div>
+      <div class="bot">
+        <div class="clip">CLIP</div>
+        <div class="meterwrap">
+          <div class="meter"><div class="fill"></div><div class="hold"></div><div class="target"></div></div>
+          <div class="ticks"></div>
+        </div>
+        <div class="db" title="Pico en dBFS">—</div>
+      </div>
+    </section>
+  </template>
+
+  <!-- Scripts clásicos (no type="module"): LUNA en Windows carga los add-ons desde file:// -->
+  <script src="vendor/luna.global.js"></script>
+  <script src="logic.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

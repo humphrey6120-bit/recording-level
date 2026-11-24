@@ -1,0 +1,25 @@
+{
+    "package_name": "Ganancia",
+    "id": "com.example.ganancia",
+    "title": "Ganancia",
+    "version": "0.1.0",
+    "manufacturer": "Juan Bru",
+    "description": "Mide a la vez el nivel de tus pistas (micro, instrumento Hi-Z o línea), muestra la ganancia del previo de la Apollo en un knob y te dice hasta dónde girarlo para llegar a -12 dBFS sin saturar.",
+    "categories": [
+        "Recording",
+        "Utility"
+    ],
+    "sdk_version": "3.1.2",
+    "min_luna_version": "3.1.2",
+    "engines": [
+        "luna"
+    ],
+    "html": "index.html",
+    "target": "window",
+    "floating": true,
+    "show_with_session": true,
+    "width": 470,
+    "height": 640,
+    "min_width": 440,
+    "min_height": 520
+}
