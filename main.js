@@ -150,7 +150,7 @@ class Strip {
   paintMeter() {
     const levels = this.track.meter.level.value ?? [];
     const level = Math.min(1, Math.max(0, ...levels, 0));
-    this.q('.fill').style.transform = `scaleX(${level})`;
+    this.q('.fill').style.transform = `scaleX(${1 - level})`; // la máscara tapa desde la derecha
     const now = performance.now();
     if (level >= this.held.level || now - this.held.at > HOLD_MS) this.held = { level, at: now };
     const hold = this.q('.hold');

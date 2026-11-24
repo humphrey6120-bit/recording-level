@@ -76,9 +76,10 @@
     .clip.on { background: var(--bad); color: #fff; box-shadow: 0 0 6px var(--bad); }
     /* Medidor horizontal, movido con transform (docs/DRAWING.md). */
     .meterwrap { flex: 1; min-width: 80px; display: flex; flex-direction: column; gap: 1px; }
-    .meter { position: relative; height: 24px; background: var(--well); border: 1px solid #000; border-radius: 3px; overflow: hidden; }
-    .meter .fill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); will-change: transform;
-                   background: linear-gradient(to right, #3fae5a 0 64%, #e6c25a 64% 91%, #d44 91%); }
+    /* Los colores se quedan fijos en su sitio (amarillo desde -12 dBFS, rojo desde -3); una máscara tapa lo que no suena. */
+    .meter { position: relative; height: 24px; border: 1px solid #000; border-radius: 3px; overflow: hidden;
+             background: linear-gradient(to right, #3fae5a 0 63.6%, #e6c25a 63.6% 90.9%, #d44 90.9%); }
+    .meter .fill { position: absolute; inset: 0; transform-origin: right; transform: scaleX(1); will-change: transform; background: var(--well); }
     .meter .hold { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: #eee; transform: translateX(0); will-change: transform; }
     .meter .target { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent); }
     .ticks { position: relative; height: 13px; font-size: 10px; color: var(--muted); }
