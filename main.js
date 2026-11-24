@@ -53,6 +53,19 @@ class Strip {
     this.q = (sel) => this.el.querySelector(sel);
     I18N.apply(this.el);
     this.el.onclick = () => select(this.id);
+    // Botones de pista: grabar, I, S y M. Cambian en LUNA; el encendido lo pinta paintButtons al llegar el aviso.
+    for (const [cls, which] of [['.rec', 'rec'], ['.inp', 'input'], ['.solo', 'solo'], ['.mute', 'mute']]) {
+      this.q(cls).onclick = async (e) => {
+        e.stopPropagation();
+        try {
+          await L.toggleStripButton(this.track, which);
+        } catch (err) {
+          const name = this.track.name.value ?? this.id;
+          setStatus(() => t('btnError', { name, msg: err.message }));
+        }
+        this.paintButtons();
+      };
+    }
     this.q('.include').onclick = (e) => {
       e.stopPropagation();
       this.include = !this.included();
@@ -74,6 +87,11 @@ class Strip {
       t.inputDesc.onChange(() => { this.paintHeader(); refreshWarnings(); }), // si cambias la entrada en LUNA
       t.meter.onChange(() => this.paintMeter()),
       t.meter.clip.onChange(paintClip),
+      // Si los pulsas en LUNA, se encienden aquí también.
+      t.recordEnabled.onChange(() => this.paintButtons()),
+      t.inputMonitor.onChange(() => this.paintButtons()),
+      t.solo.real.onChange(() => this.paintButtons()),
+      t.mute.real.onChange(() => this.paintButtons()),
     );
     if (trimControl) this.releases.push(trimControl.real.onChange(() => this.paintTrim()));
     let first = true;
@@ -92,6 +110,7 @@ class Strip {
     this.releases.push(stop);
     await stop.first;
     paintClip();
+    this.paintButtons();
     this.paintHeader();
     this.paintTrim();
     this.paintMeter();
@@ -148,6 +167,15 @@ class Strip {
     btn.disabled = measuring;
     this.el.classList.toggle('excluded', !inc);
     if (selectedId === this.id) renderDetail();
+  }
+
+  paintButtons() {
+    const st = L.stripButtons(this.track);
+    this.q('.rec').classList.toggle('on', st.rec);
+    this.q('.inp').classList.toggle('on', st.input);
+    this.q('.solo').classList.toggle('on', st.solo);
+    this.q('.mute').classList.toggle('on', st.mute);
+    for (const [cls, on] of [['.rec', st.rec], ['.inp', st.input], ['.solo', st.solo], ['.mute', st.mute]]) this.q(cls).setAttribute('aria-pressed', String(on));
   }
 
   paintGain() {

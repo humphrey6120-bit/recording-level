@@ -483,6 +483,28 @@ const AddOnLogic = {
     });
   },
 
+  /**
+   * Los botones de la pista, como en el mezclador de LUNA: grabar (armar), I (escucha de
+   * entrada), S (solo) y M (mute). state() dice cuáles están encendidos; toggle() cambia uno.
+   */
+  stripButtons(track) {
+    return {
+      rec: track.recordEnabled.value === true,
+      input: track.inputMonitor.value === true,
+      solo: track.solo?.on === true,
+      mute: track.mute?.on === true,
+    };
+  },
+  toggleStripButton(track, which) {
+    switch (which) {
+      case 'rec': return track.recordEnabled.set(track.recordEnabled.value !== true);
+      case 'input': return track.inputMonitor.set(track.inputMonitor.value !== true);
+      case 'solo': return track.solo.toggle();
+      case 'mute': return track.mute.toggle();
+      default: return undefined;
+    }
+  },
+
   /** Vuelve el trim al valor por defecto de LUNA (0 dB). */
   async resetTrim(session, track) {
     const controls = AddOnLogic.trimControls(track);

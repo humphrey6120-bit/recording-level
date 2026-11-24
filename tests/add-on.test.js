@@ -564,3 +564,23 @@ describe('Objetivo elegible (picos o media)', () => {
     expect(r.avgDb).toBeCloseTo(10 * Math.log10((10 ** -1.2 / 2 + 10 ** -1.8 / 2) / 2), 0);
   });
 });
+
+describe('Botones de la pista (grabar, I, S, M)', () => {
+  it('cada botón enciende y apaga lo suyo en LUNA', async () => {
+    const { engine, track } = await connected();
+    await track.controls.load();
+    expect(L.stripButtons(track)).toEqual({ rec: false, input: false, solo: false, mute: false });
+    for (const which of ['rec', 'input', 'solo', 'mute']) {
+      await L.toggleStripButton(track, which);
+      await engine.settled();
+    }
+    expect(engine.value(TRACK, 'record_enabled')).toBeTruthy();
+    expect(engine.value(TRACK, 'input_monitor')).toBe(true);
+    expect(L.stripButtons(track)).toEqual({ rec: true, input: true, solo: true, mute: true });
+    for (const which of ['rec', 'input', 'solo', 'mute']) {
+      await L.toggleStripButton(track, which);
+      await engine.settled();
+    }
+    expect(L.stripButtons(track)).toEqual({ rec: false, input: false, solo: false, mute: false });
+  });
+});

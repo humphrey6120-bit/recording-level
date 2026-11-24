@@ -61,7 +61,21 @@
     #mixer { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
     #empty { margin: auto; text-align: center; max-width: 320px; }
     .strip { flex: 0 0 auto; background: linear-gradient(#24242a, var(--strip)); border: 1px solid var(--strip-edge);
-             border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+             border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+    .strip .rows { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    /* Botones de pista al estilo del mezclador de LUNA: gris claro con textura; encendido, blanco con borde de color. */
+    .strip .ctl { flex: 0 0 auto; display: grid; grid-template-columns: repeat(2, 34px); grid-auto-rows: 24px; gap: 5px; }
+    .strip .ctl button { padding: 0; display: grid; place-items: center; font: 800 12px Helvetica, Arial, sans-serif; color: #1a1a1a;
+      background: repeating-linear-gradient(45deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px), linear-gradient(#c6c9cc, #a9adb1);
+      border: 2px solid #151515; border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 1px 0 rgba(255,255,255,.08); cursor: pointer; }
+    .strip .ctl button:active { transform: translateY(1px); }
+    .strip .ctl .rec i { width: 9px; height: 9px; border-radius: 50%; background: #5a0d0a; display: block; }
+    .strip .ctl button.on { background: linear-gradient(#ffffff, #eef1f3); }
+    .strip .ctl .rec.on { border-color: #e2312a; box-shadow: 0 0 6px rgba(226,49,42,.75), inset 0 0 0 1px #e2312a; }
+    .strip .ctl .rec.on i { background: #e5201a; }
+    .strip .ctl .inp.on { border-color: #8fd3ff; box-shadow: 0 0 6px rgba(143,211,255,.8), inset 0 0 0 1px #8fd3ff; }
+    .strip .ctl .solo.on { border-color: #f2c318; box-shadow: 0 0 6px rgba(242,195,24,.8), inset 0 0 0 1px #f2c318; }
+    .strip .ctl .mute.on { border-color: #f08a24; box-shadow: 0 0 6px rgba(240,138,36,.8), inset 0 0 0 1px #f08a24; }
     .strip.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
     .strip.excluded { opacity: .55; }
     .strip .top, .strip .bot { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -191,6 +205,13 @@
   <!-- Plantilla de una fila: main.js la copia para cada pista. -->
   <template id="stripTemplate">
     <section class="strip">
+      <div class="ctl">
+        <button class="rec" data-i18n-title="btnRec" title="Armar para grabar"><i></i></button>
+        <button class="inp" data-i18n-title="btnInput" title="Escucha de entrada">I</button>
+        <button class="solo" data-i18n-title="btnSolo" title="Solo">S</button>
+        <button class="mute" data-i18n-title="btnMute" title="Mute">M</button>
+      </div>
+      <div class="rows">
       <div class="top">
         <button class="include" data-i18n-title="includeTitle" title="Incluir esta pista al medir">MEDIR</button>
         <div class="name"></div>
@@ -206,6 +227,7 @@
           <div class="ticks"></div>
         </div>
         <div class="db" data-i18n-title="peakTitle" title="Pico en dBFS">—</div>
+      </div>
       </div>
     </section>
   </template>
