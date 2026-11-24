@@ -38,11 +38,10 @@
     #knobPanel { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 8px 14px;
                  background: radial-gradient(circle at 90px 50%, #2a2622, #18171a 70%); border-bottom: 1px solid #2c2c32; }
     #knob { width: 168px; height: 168px; flex: 0 0 auto; }
-    #knob .scale line { stroke: #cfc8b8; stroke-width: 1.4; stroke-linecap: round; }
-    #knob .scale line.major { stroke-width: 2.2; }
-    #knob .scale text { fill: #cfc8b8; font: 700 10px Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central; }
+    #knob .scale circle { fill: #eef0f2; }
+    #knob .scale text { fill: #f2f3f4; font: 600 13px Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central; }
     #knob .rotor { transition: transform .08s linear; }
-    #knob .tmark { stroke: var(--accent); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(247,196,73,.8)); transition: transform .2s ease-out; }
+    #knob .tmark { fill: var(--accent); stroke: #3a2a00; stroke-width: 1; filter: drop-shadow(0 0 4px rgba(247,196,73,.9)); transition: transform .2s ease-out; }
     #knobPanel.off #knob .body { opacity: .35; filter: grayscale(.8); }
     #knobPanel .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
     #kName { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -125,40 +124,55 @@
   <div id="knobPanel" class="off">
     <svg id="knob" viewBox="0 0 220 220" aria-hidden="true">
       <defs>
-        <!-- Granate "oxblood" brillante, como la baquelita de un knob Marconi -->
-        <radialGradient id="kSkirt" cx="40%" cy="35%" r="70%">
-          <stop offset="0" stop-color="#9a3530"/><stop offset=".45" stop-color="#5e1512"/><stop offset="1" stop-color="#2a0505"/>
+        <!-- Placa gris pizarra -->
+        <linearGradient id="kPlate" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#58606a"/><stop offset="1" stop-color="#434a53"/>
+        </linearGradient>
+        <!-- Falda transparente (metacrilato ahumado): más opaca en el borde -->
+        <radialGradient id="kSkirt" cx="50%" cy="50%" r="50%">
+          <stop offset=".62" stop-color="#9aa3ad" stop-opacity=".10"/>
+          <stop offset=".9" stop-color="#c9d0d8" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#e6ebf0" stop-opacity=".45"/>
         </radialGradient>
-        <radialGradient id="kFace" cx="42%" cy="36%" r="72%">
-          <stop offset="0" stop-color="#7d2420"/><stop offset=".6" stop-color="#4f100e"/><stop offset="1" stop-color="#330707"/>
+        <linearGradient id="kSkirtShine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".25"/>
+        </linearGradient>
+        <!-- Tapa oxblood -->
+        <radialGradient id="kCap" cx="42%" cy="36%" r="72%">
+          <stop offset="0" stop-color="#8c2219"/><stop offset=".55" stop-color="#611109"/><stop offset="1" stop-color="#3d0805"/>
         </radialGradient>
         <linearGradient id="kWing" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#2c0605"/><stop offset=".3" stop-color="#7a221e"/><stop offset=".5" stop-color="#a5403a"/>
-          <stop offset=".7" stop-color="#6a1a17"/><stop offset="1" stop-color="#260404"/>
+          <stop offset="0" stop-color="#3a0704"/><stop offset=".35" stop-color="#7d1a12"/><stop offset=".5" stop-color="#a3362b"/>
+          <stop offset=".62" stop-color="#5a0f09"/><stop offset="1" stop-color="#2e0503"/>
         </linearGradient>
         <radialGradient id="kShadow" cx="50%" cy="50%" r="50%">
-          <stop offset=".72" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+          <stop offset=".6" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
         </radialGradient>
       </defs>
+      <rect x="2" y="2" width="216" height="216" rx="14" fill="url(#kPlate)"/>
       <g class="scale"></g>
-      <line class="tmark" x1="110" y1="43" x2="110" y2="27" opacity="0"/>
+      <circle class="tmark" cx="110" cy="38" r="5.5" opacity="0"/>
       <g class="body">
-        <circle cx="114" cy="117" r="66" fill="url(#kShadow)"/>
-        <!-- Falda redonda y lisa con su bisel -->
-        <circle cx="110" cy="110" r="58" fill="url(#kSkirt)" stroke="#170202" stroke-width="1.5"/>
-        <circle cx="110" cy="110" r="51" fill="url(#kFace)" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>
+        <!-- Sombra hacia abajo a la derecha, como con luz desde arriba a la izquierda -->
+        <ellipse cx="124" cy="126" rx="64" ry="62" fill="url(#kShadow)"/>
+        <!-- Falda transparente -->
+        <circle cx="110" cy="110" r="58" fill="url(#kSkirt)" stroke="#dfe5ea" stroke-opacity=".55" stroke-width="1.5"/>
+        <circle cx="110" cy="110" r="58" fill="url(#kSkirtShine)" opacity=".5"/>
+        <circle cx="110" cy="110" r="45" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
         <g class="rotor">
-          <!-- Sombra de la aleta sobre la cara -->
-          <path d="M113 50 C116 60 124 72 125 84 L125 150 C125 160 119 166 113 166 C107 166 101 160 101 150 L101 84 C102 72 110 60 113 50 Z" fill="#000" opacity=".35"/>
-          <!-- La aleta: punta arriba (el indicador), extremo redondeado abajo -->
-          <path d="M110 46 C113 56 121 68 122 80 L122 148 C122 158 116 163 110 163 C104 163 98 158 98 148 L98 80 C99 68 107 56 110 46 Z"
-                fill="url(#kWing)" stroke="#140101" stroke-width="1.2"/>
-          <path d="M106 84 L106 146" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
-          <line x1="110" y1="54" x2="110" y2="84" stroke="#f3ede0" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Tapa -->
+          <circle cx="110" cy="110" r="42" fill="url(#kCap)" stroke="#2a0402" stroke-width="1.5"/>
+          <!-- Aleta en relieve que cruza la tapa y sobresale sobre la falda -->
+          <rect x="104" y="53" width="12" height="114" rx="5" fill="#000" opacity=".3" transform="translate(2 2)"/>
+          <rect x="104" y="53" width="12" height="114" rx="5" fill="url(#kWing)" stroke="#220302" stroke-width="1"/>
+          <line x1="110" y1="56" x2="110" y2="164" stroke="#000" stroke-opacity=".35" stroke-width="1"/>
+          <!-- Indicador blanco en el extremo de la aleta -->
+          <line x1="110" y1="57" x2="110" y2="78" stroke="#f4f1ea" stroke-width="3.4" stroke-linecap="round"/>
         </g>
-        <!-- Brillo fijo (la luz no gira con el knob) -->
-        <ellipse cx="92" cy="84" rx="30" ry="14" fill="#fff" opacity=".10" transform="rotate(-32 92 84)"/>
-        <ellipse cx="86" cy="80" rx="10" ry="4" fill="#fff" opacity=".18" transform="rotate(-32 86 80)"/>
+        <!-- Brillos fijos -->
+        <ellipse cx="94" cy="88" rx="22" ry="11" fill="#fff" opacity=".10" transform="rotate(-35 94 88)"/>
+        <path d="M70 84 A48 48 0 0 1 120 58" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
       </g>
     </svg>
     <div class="info">

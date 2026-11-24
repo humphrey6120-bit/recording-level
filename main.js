@@ -215,23 +215,28 @@ function drawScale(range) {
   drawnRange = key;
   const scale = document.querySelector('#knob .scale');
   scale.innerHTML = '';
-  for (const { db, major, label } of L.scaleMarks(range)) {
-    const a = L.gainToAngle(db, range);
-    const [x1, y1] = polar(a, 70);
-    const [x2, y2] = polar(a, major ? 80 : 76);
-    const line = document.createElementNS(SVG, 'line');
-    Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => line.setAttribute(k, v.toFixed(1)));
-    if (major) line.classList.add('major');
-    scale.appendChild(line);
+  // Escala de puntos, como en los previos clásicos: uno en cada marca y otro entre cada dos.
+  const marks = L.scaleMarks(range);
+  const dot = (db, r) => {
+    const [x, y] = polar(L.gainToAngle(db, range), 72);
+    const c = document.createElementNS(SVG, 'circle');
+    c.setAttribute('cx', x.toFixed(1));
+    c.setAttribute('cy', y.toFixed(1));
+    c.setAttribute('r', String(r));
+    scale.appendChild(c);
+  };
+  marks.forEach(({ db, label }, i) => {
+    dot(db, label ? 3.6 : 3);
+    if (i + 1 < marks.length) dot((db + marks[i + 1].db) / 2, 2.4);
     if (label) {
-      const [tx, ty] = polar(a, 92);
-      const t = document.createElementNS(SVG, 'text');
-      t.setAttribute('x', tx.toFixed(1));
-      t.setAttribute('y', ty.toFixed(1));
-      t.textContent = db;
-      scale.appendChild(t);
+      const [tx, ty] = polar(L.gainToAngle(db, range), 92);
+      const txt = document.createElementNS(SVG, 'text');
+      txt.setAttribute('x', tx.toFixed(1));
+      txt.setAttribute('y', ty.toFixed(1));
+      txt.textContent = db;
+      scale.appendChild(txt);
     }
-  }
+  });
 }
 
 /** Pone el knob en la ganancia del previo de la pista seleccionada. */
