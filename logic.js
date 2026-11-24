@@ -17,6 +17,9 @@ const METER_TABLE = [
 /** Por debajo de esto LUNA deja de enviar el medidor: lo tratamos como "sin señal". */
 const FLOOR_DB = -54;
 
+/** Texto traducido (i18n.js + strings.js); sin ellos, la clave. */
+const tr = (k, p) => (globalThis.I18N ? globalThis.I18N.t(k, p) : k);
+
 const AddOnLogic = {
   METER_TABLE,
   FLOOR_DB,
@@ -202,10 +205,10 @@ const AddOnLogic = {
     if (!result) return { icon: '', text: '' };
     const sign = (v) => `${v > 0 ? '+' : ''}${v}`;
     switch (result.status) {
-      case 'ok': return { icon: '✅', text: 'OK' };
-      case 'none': return { icon: '❔', text: 'Sin señal' };
-      case 'clip': return { icon: '⛔', text: `Previo ${sign(result.preampChangeDb)}` };
-      default: return { icon: result.status === 'low' ? '⬆️' : '⬇️', text: `Previo ${sign(result.preampChangeDb)}` };
+      case 'ok': return { icon: '✅', text: tr('srOk') };
+      case 'none': return { icon: '❔', text: tr('srNone') };
+      case 'clip': return { icon: '⛔', text: tr('srPreamp', { v: sign(result.preampChangeDb) }) };
+      default: return { icon: result.status === 'low' ? '⬆️' : '⬇️', text: tr('srPreamp', { v: sign(result.preampChangeDb) }) };
     }
   },
 
@@ -223,12 +226,12 @@ const AddOnLogic = {
         const b = used[j];
         if (a.track.id === b.track.id) {
           block = true;
-          messages.push(`${a.label} y ${b.label} usan la misma pista: elige pistas distintas.`);
+          messages.push(tr('warnSameTrack', { a: a.label, b: b.label }));
           continue;
         }
         const ia = AddOnLogic.inputName(a.track);
         if (ia && ia === AddOnLogic.inputName(b.track)) {
-          messages.push(`${a.label} y ${b.label} graban de la misma entrada (${ia}): medirán lo mismo.`);
+          messages.push(tr('warnSameInput', { a: a.label, b: b.label, input: ia }));
         }
       }
     }
@@ -243,13 +246,12 @@ const AddOnLogic = {
   },
 
   /** Lo que se conecta a la entrada. LUNA no informa de ello: lo elige el usuario. */
-  SOURCES: {
-    mic: { label: '🎤 Micro', play: 'canta o toca lo más fuerte que vayas a hacerlo en la toma' },
-    hiz: {
-      label: '🎸 Instrumento (Hi-Z)',
-      play: 'toca con el volumen del instrumento como en la toma y con tu ataque más fuerte (rasgueos, golpes de púa o slap)',
-    },
-    line: { label: '🎛 Línea', play: 'reproduce la parte más fuerte del sinte, la caja de ritmos o el equipo de línea' },
+  get SOURCES() {
+    return {
+      mic: { label: tr('srcMicLabel'), play: tr('srcMicPlay') },
+      hiz: { label: tr('srcHizLabel'), play: tr('srcHizPlay') },
+      line: { label: tr('srcLineLabel'), play: tr('srcLinePlay') },
+    };
   },
 
   /** Nombre de la entrada de la Apollo asignada a la pista, p. ej. "MIC/LINE/HIZ 1". */
@@ -270,11 +272,10 @@ const AddOnLogic = {
   /** Aviso para la fuente elegida en esta pista, o '' si todo cuadra. */
   sourceWarning(source, track) {
     if (source === 'hiz' && !AddOnLogic.supportsHiZ(track)) {
-      const name = AddOnLogic.inputName(track) || 'sin entrada';
-      return `La entrada de esta pista (${name}) no tiene jack Hi-Z. Elige la entrada MIC/LINE/HIZ de tu Apollo en la pista y enchufa el instrumento al jack Hi-Z frontal.`;
+      return tr('swHizMissing', { name: AddOnLogic.inputName(track) || tr('noInput') });
     }
     if (source !== 'hiz' && AddOnLogic.supportsHiZ(track)) {
-      return 'Ojo: si hay algo enchufado en el jack Hi-Z frontal, la Apollo usa ese jack en lugar del conector trasero.';
+      return tr('swHizPriority');
     }
     return '';
   },
@@ -336,12 +337,9 @@ const AddOnLogic = {
     if (r.status === 'none' || r.status === 'ok') return r;
     const to = AddOnLogic.targetGain(r);
     const wanted = gainDb + r.preampChangeDb;
-    let extra = ` Tu previo está en ${gainDb} dB: ponlo en ${to} dB.`;
-    if (wanted > range.max) {
-      extra = ` Tu previo está en ${gainDb} dB y solo llega a ${range.max} dB: súbelo al máximo y completa con el trim o acerca la fuente.`;
-    } else if (wanted < range.min) {
-      extra = ` Tu previo está en ${gainDb} dB y no baja de ${range.min} dB: activa el PAD (-20 dB) o baja la fuente.`;
-    }
+    let extra = tr('aGainTo', { gain: gainDb, to });
+    if (wanted > range.max) extra = tr('aGainMax', { gain: gainDb, max: range.max });
+    else if (wanted < range.min) extra = tr('aGainMin', { gain: gainDb, min: range.min });
     r.advice += extra;
     return r;
   },
@@ -349,7 +347,7 @@ const AddOnLogic = {
   /** El cálculo de analyze() sin saber la ganancia del previo. */
   analyzeLevel({ peakDb, clipped, trimDb, source, targetDb, toleranceDb }) {
     if (typeof peakDb !== 'number' && !clipped) {
-      return { status: 'none', title: 'No llega señal', advice: AddOnLogic.noSignalAdvice(source) };
+      return { status: 'none', title: tr('tNone'), advice: AddOnLogic.noSignalAdvice(source) };
     }
     // El medidor está después del trim: deshacemos el trim para saber el nivel real en el conversor.
     const converterDb = typeof peakDb === 'number' ? peakDb - trimDb : 0;
@@ -360,13 +358,8 @@ const AddOnLogic = {
         status: 'clip',
         converterDb,
         preampChangeDb: -down,
-        title: '¡Satura!',
-        advice:
-          `La señal ha llegado al máximo y se ha distorsionado. Baja la ganancia del previo al menos ${down} dB ` +
-          '(en UAD Console o con la ruedecilla de la Apollo) y vuelve a medir. El trim digital no arregla esto: la saturación ocurre antes.' +
-          (source === 'hiz'
-            ? ' Si el previo ya está al mínimo, baja el volumen del instrumento o apaga el boost: las pastillas activas pueden saturar la entrada Hi-Z.'
-            : ''),
+        title: tr('tClip'),
+        advice: tr('aClip', { down }) + (source === 'hiz' ? tr('aClipHiz') : ''),
       };
     }
     if (Math.abs(change) <= toleranceDb) {
@@ -374,8 +367,8 @@ const AddOnLogic = {
         status: 'ok',
         converterDb,
         preampChangeDb: 0,
-        title: 'Nivel correcto',
-        advice: `Tus picos llegan a ${AddOnLogic.formatDb(converterDb)}FS, cerca del objetivo de ${targetDb} dBFS. ¡Listo para grabar!`,
+        title: tr('tOk'),
+        advice: tr('aOk', { peak: AddOnLogic.formatDb(converterDb), target: targetDb }),
       };
     }
     if (change < 0) {
@@ -383,36 +376,25 @@ const AddOnLogic = {
         status: 'hot',
         converterDb,
         preampChangeDb: change,
-        title: 'Un poco fuerte',
-        advice: `Baja la ganancia del previo unos ${-change} dB (en UAD Console o con la ruedecilla de la Apollo) y vuelve a medir.`,
+        title: tr('tHot'),
+        advice: tr('aHot', { db: -change }),
       };
     }
     return {
       status: 'low',
       converterDb,
       preampChangeDb: change,
-      title: 'Demasiado bajo',
-      advice: `Sube la ganancia del previo unos ${change} dB (en UAD Console o con la ruedecilla de la Apollo) y vuelve a medir.`,
+      title: tr('tLow'),
+      advice: tr('aLow', { db: change }),
     };
   },
 
   /** Qué revisar cuando no llega señal, según lo que haya conectado. */
   noSignalAdvice(source) {
-    const common = 'Comprueba que la pista tiene la entrada correcta de la Apollo y que la ganancia del previo no está al mínimo.';
-    const bySource = {
-      mic:
-        'Revisa el cable XLR. Si el micro es de condensador, activa la alimentación 48V en UAD Console ' +
-        '(nunca en un micro de cinta antiguo: puede dañarlo).',
-      hiz:
-        'Enchufa el instrumento al jack Hi-Z frontal de la Apollo (no al trasero), sube el volumen del instrumento ' +
-        'y, si tiene pastillas activas, comprueba la pila.',
-      line: 'Comprueba que el equipo está encendido, con su volumen de salida subido, y conectado a la entrada de línea.',
-      any:
-        'Revisa el cable y que lo conectado esté encendido y con volumen. Si es un micro de condensador, activa los 48V; ' +
-        'si es una guitarra o un bajo, enchúfalo al jack Hi-Z frontal.',
-    };
-    return `No he medido nada. ${bySource[source] ?? bySource.any} ${common} Luego vuelve a medir.`;
+    const key = { mic: 'nsMic', hiz: 'nsHiz', line: 'nsLine', any: 'nsAny' }[source] ?? 'nsAny';
+    return tr('nsWrap', { src: tr(key), common: tr('nsCommon') });
   },
+
 
   /**
    * Trim digital que deja los picos en el objetivo, limitado al rango del trim.
@@ -428,7 +410,7 @@ const AddOnLogic = {
   async applyTrim(session, track, db) {
     const controls = AddOnLogic.trimControls(track);
     if (controls.length === 1) return controls[0].real.set(db); // un clic: el SDK hace touch y lo deja en el historial
-    await session.transaction('Ajustar trim de entrada', async () => {
+    await session.transaction(tr('undoTrim'), async () => {
       for (const c of controls) await c.real.set(db);
     });
   },
@@ -452,19 +434,19 @@ const AddOnLogic = {
   /** Qué hace el trim automático con esta pista y por qué, en una frase (antes de aplicarlo). */
   autoTrimNote(result, currentTrimDb = 0) {
     if (!result) return '';
-    if (result.status === 'none') return 'Trim automático: no aplicado, no llegó señal.';
-    if (result.status === 'clip') return 'Trim automático: no aplicado, la señal satura. Baja antes el previo.';
+    if (result.status === 'none') return tr('atNone');
+    if (result.status === 'clip') return tr('atClip');
     const db = AddOnLogic.trimSuggestion(result);
     if (db === undefined) return '';
-    if (Math.abs(db - currentTrimDb) < 0.5) return `Trim automático: sin cambios, ya estaba en ${AddOnLogic.formatDb(currentTrimDb)}.`;
-    return `Trim automático: aplicado ${AddOnLogic.formatDb(db)}${db === AddOnLogic.TRIM_MAX_DB ? ' (el máximo; sube también el previo)' : ''}.`;
+    if (Math.abs(db - currentTrimDb) < 0.5) return tr('atSame', { db: AddOnLogic.formatDb(currentTrimDb) });
+    return tr('atApplied', { db: AddOnLogic.formatDb(db), max: db === AddOnLogic.TRIM_MAX_DB ? tr('atMax') : '' });
   },
 
   /** Aplica el plan de autoTrimPlan como UNA sola entrada de deshacer. */
   async applyTrims(session, plan) {
     if (plan.length === 0) return;
     if (plan.length === 1) return AddOnLogic.applyTrim(session, plan[0].track, plan[0].db);
-    await session.transaction('Trim automático', async () => {
+    await session.transaction(tr('undoAutoTrim'), async () => {
       for (const { track, db } of plan) for (const c of AddOnLogic.trimControls(track)) await c.real.set(db);
     });
   },
@@ -473,7 +455,7 @@ const AddOnLogic = {
   async resetTrim(session, track) {
     const controls = AddOnLogic.trimControls(track);
     if (controls.length === 1) return controls[0].resetToDefault();
-    await session.transaction('Restablecer trim de entrada', async () => {
+    await session.transaction(tr('undoResetTrim'), async () => {
       for (const c of controls) await c.resetToDefault();
     });
   },

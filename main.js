@@ -11,6 +11,9 @@
 
 const $ = (id) => document.getElementById(id);
 const L = AddOnLogic;
+const t = (k, p) => I18N.t(k, p);
+let statusFn = () => t('connecting'); // el estado se guarda como función para traducirlo al cambiar de idioma
+const setStatus = (fn) => { statusFn = fn; const txt = fn(); $('status').textContent = txt; $('status').title = txt; };
 const MEASURE_SECONDS = 5;
 const HOLD_MS = 1500;
 const KEY = (name) => `com.example.ganancia.${name}`; // claves de localStorage con el id del add-on
@@ -46,6 +49,7 @@ class Strip {
 
     this.el = $('stripTemplate').content.firstElementChild.cloneNode(true);
     this.q = (sel) => this.el.querySelector(sel);
+    I18N.apply(this.el);
     this.el.onclick = () => select(this.id);
     this.q('.include').onclick = (e) => {
       e.stopPropagation();
@@ -117,18 +121,19 @@ class Strip {
   }
 
   paintHeader() {
-    const t = this.track;
-    this.q('.name').textContent = t.name.value ?? t.id;
-    this.q('.name').title = t.name.value ?? t.id;
-    const pre = t.hasPreamp.value === true;
+    const tk = this.track;
+    this.q('.name').textContent = tk.name.value ?? tk.id;
+    this.q('.name').title = tk.name.value ?? tk.id;
+    const pre = tk.hasPreamp.value === true;
     const input = this.q('.input');
-    input.textContent = pre ? `🎙 ${L.shortInput(L.inputName(t))}` : (L.shortInput(L.inputName(t)) === '—' ? 'sin entrada' : `${L.shortInput(L.inputName(t))} · sin previo`);
-    input.title = L.inputName(t) || '';
+    const short = L.shortInput(L.inputName(tk));
+    input.textContent = pre ? `🎙 ${short}` : short === '—' ? t('noInput') : t('inputNoPreamp', { input: short });
+    input.title = L.inputName(tk) || '';
     input.classList.toggle('nopre', !pre);
     const inc = this.included();
     const btn = this.q('.include');
     btn.classList.toggle('on', inc);
-    btn.textContent = inc ? '● MEDIR' : 'MEDIR';
+    btn.textContent = inc ? t('includeOn') : t('includeOff');
     btn.setAttribute('aria-pressed', String(inc));
     btn.disabled = measuring;
     this.el.classList.toggle('excluded', !inc);
@@ -140,7 +145,7 @@ class Strip {
     const db = this.preamp?.gainDb;
     g.textContent = typeof db === 'number' ? `${db} dB` : '—';
     g.classList.toggle('none', typeof db !== 'number');
-    g.title = typeof db === 'number' ? 'Ganancia del previo de la Apollo' : 'Esta pista no entra por un previo de la Apollo';
+    g.title = typeof db === 'number' ? t('gainTitle') : t('notPreamp');
   }
 
   paintTrim() {
@@ -249,14 +254,12 @@ function renderKnob() {
   renderCalib(s, has, range);
   if (calib && s && calib.id === s.id) {
     tt.className = 'go';
-    tt.textContent = calib.min === undefined
-      ? 'Calibrando: gira la rueda hasta el mínimo y luego hasta el tope.'
-      : `Calibrando: visto ${calib.min} … ${calib.max} dB. Llega a los dos topes y pulsa Listo.`;
+    tt.textContent = calib.min === undefined ? t('kCalibStart') : t('kCalib', { min: calib.min, max: calib.max });
   } else if (!s) tt.textContent = '';
-  else if (!has) tt.textContent = 'Esta pista no entra por un previo de la Apollo.';
-  else if (target === undefined) tt.textContent = s.result?.status === 'ok' ? '✅ Nivel correcto' : 'Gira la rueda grande de la Apollo con este canal seleccionado.';
-  else if (Math.abs(p.gainDb - target) <= 1) { tt.textContent = `✅ En el objetivo (${target} dB). Vuelve a medir.`; tt.className = 'ok'; }
-  else { tt.textContent = `${p.gainDb < target ? '⬆️ Sube' : '⬇️ Baja'} hasta ${target} dB (marca amarilla)`; tt.className = 'go'; }
+  else if (!has) tt.textContent = t('notPreamp');
+  else if (target === undefined) tt.textContent = s.result?.status === 'ok' ? t('kOk') : t('kTurn');
+  else if (Math.abs(p.gainDb - target) <= 1) { tt.textContent = t('kOnTarget', { target }); tt.className = 'ok'; }
+  else { tt.textContent = t(p.gainDb < target ? 'kUp' : 'kDown', { target }); tt.className = 'go'; }
   tm.setAttribute('opacity', target === undefined ? '0' : '1');
   tm.style.transformOrigin = `${C}px ${C}px`;
   tm.style.transform = `rotate(${L.gainToAngle(target ?? range.min, range)}deg)`;
@@ -277,17 +280,17 @@ function renderCalib(s, has, range) {
     box.appendChild(b);
   };
   if (calib && calib.id === s.id) {
-    btn('Listo', finishCalib, true);
-    btn('Cancelar', () => { calib = undefined; renderKnob(); });
+    btn(t('calDone'), finishCalib, true);
+    btn(t('calCancel'), () => { calib = undefined; renderKnob(); });
     return;
   }
-  btn('Calibrar rueda', () => { calib = { id: s.id }; renderKnob(); });
+  btn(t('calStart'), () => { calib = { id: s.id }; renderKnob(); });
   const custom = range.min !== L.GAIN_MIN_DB || range.max !== L.GAIN_MAX_DB;
   const note = document.createElement('span');
   note.className = 'hint';
-  note.textContent = custom ? `Escala ${range.min}–${range.max} dB` : `Escala ${range.min}–${range.max} dB (sin calibrar)`;
+  note.textContent = t(custom ? 'calScale' : 'calScaleDefault', { min: range.min, max: range.max });
   box.appendChild(note);
-  if (custom) btn('Restablecer', () => { store.set(`range.${L.inputName(s.track)}`, 'null'); renderKnob(); });
+  if (custom) btn(t('calReset'), () => { store.set(`range.${L.inputName(s.track)}`, 'null'); renderKnob(); });
 }
 
 function finishCalib() {
@@ -296,9 +299,10 @@ function finishCalib() {
   calib = undefined;
   if (s && range) {
     store.set(`range.${L.inputName(s.track)}`, JSON.stringify(range));
-    $('status').textContent = `${L.inputName(s.track)}: escala calibrada a ${range.min}–${range.max} dB`;
+    const input = L.inputName(s.track);
+    setStatus(() => t('calSaved', { input, min: range.min, max: range.max }));
   } else {
-    $('status').textContent = 'Calibración descartada: gira la rueda de tope a tope (al menos 10 dB de recorrido).';
+    setStatus(() => t('calDiscarded'));
   }
   renderKnob();
 }
@@ -315,38 +319,41 @@ function renderDetail() {
     return el;
   };
   if (!s) {
-    add('p', 'hint', 'Pulsa una pista para ver el consejo completo y el trim.');
+    add('p', 'hint', t('dPick'));
     return;
   }
-  const t = s.track;
+  const tk = s.track;
   const r = s.result;
-  const name = t.name.value ?? t.id;
+  const name = tk.name.value ?? tk.id;
   if (!r) {
-    add('h3', '', `${name} · ${L.inputName(t) || 'sin entrada'}`);
-    add('p', 'hint', s.included() ? 'Pulsa Medir para ver el consejo de esta pista.' : 'Activa MEDIR en esta pista para incluirla en la medición.');
+    add('h3', '', `${name} · ${L.inputName(tk) || t('noInput')}`);
+    add('p', 'hint', s.included() ? t('dMeasureFirst') : t('dEnable'));
   } else {
     add('h3', r.status, `${L.shortResult(r).icon} ${name}: ${r.title}`);
     if (r.status !== 'none') {
-      const g = typeof r.gainDb === 'number' ? ` · medido con el previo a ${r.gainDb} dB` : '';
-      add('p', 'hint', `Pico en el conversor: ${L.formatDb(r.converterDb)}FS · objetivo ${L.TARGET_DB} dBFS · trim ${L.formatDb(L.trimDb(t))}${g}`);
+      const g = typeof r.gainDb === 'number' ? t('dMeasuredWith', { gain: r.gainDb }) : '';
+      add('p', 'hint', t('dPeak', { peak: L.formatDb(r.converterDb), target: L.TARGET_DB, trim: L.formatDb(L.trimDb(tk)), gain: g }));
     }
     add('p', '', r.advice);
   }
 
   // Trim digital opcional: iguala el nivel, pero no evita la saturación del previo.
-  if (s.autoNote) add('p', s.autoNote.includes('no aplicado') ? 'hint warn' : 'hint', s.autoNote);
+  if (s.autoArgs) {
+    const note = L.autoTrimNote(...s.autoArgs);
+    if (note) add('p', ['none', 'clip'].includes(s.autoArgs[0]?.status) ? 'hint warn' : 'hint', note);
+  }
   const row = add('div', 'row');
   const suggestion = L.trimSuggestion(r);
-  if ($('autoTrim').checked) add('span', 'hint', '🔁 Trim automático activado ·', row);
+  if ($('autoTrim').checked) add('span', 'hint', t('dAutoOn'), row);
   add('span', 'hint', suggestion === undefined
-    ? 'Trim digital: disponible tras medir con señal y sin saturar.'
-    : `Trim para clavar ${L.TARGET_DB} dBFS: ${L.formatDb(suggestion)}${r.status !== 'ok' ? ' (mejor ajusta antes el previo)' : ''}`, row);
+    ? t('dTrimNA')
+    : t('dTrimFor', { target: L.TARGET_DB, db: L.formatDb(suggestion), hint: r.status !== 'ok' ? t('dTrimHint') : '' }), row);
   if (suggestion !== undefined) {
-    const apply = add('button', '', 'Aplicar trim', row);
-    apply.onclick = () => run(() => L.applyTrim(session, t, suggestion), `${name}: trim aplicado (Cmd+Z para deshacer)`);
+    const apply = add('button', '', t('dApply'), row);
+    apply.onclick = () => run(() => L.applyTrim(session, tk, suggestion), () => t('dApplied', { name }));
   }
-  const reset = add('button', '', 'Trim a 0', row);
-  reset.onclick = () => run(() => L.resetTrim(session, t), `${name}: trim a 0 dB`);
+  const reset = add('button', '', t('dZero'), row);
+  reset.onclick = () => run(() => L.resetTrim(session, tk), () => t('dZeroed', { name }));
 }
 
 // ---------- Común ----------
@@ -358,15 +365,15 @@ function refreshWarnings() {
   const { block, messages } = L.channelWarnings(included().map((s) => ({ label: s.track.name.value ?? s.id, track: s.track })));
   $('warnings').textContent = messages.join(' ');
   $('measure').disabled = measuring || block || included().length === 0;
-  $('measure').title = included().length ? '' : 'Activa MEDIR en alguna pista';
+  $('measure').title = included().length ? '' : t('needInclude');
 }
 
 async function run(fn, okText) {
   try {
     await fn();
-    $('status').textContent = okText;
+    setStatus(okText);
   } catch (e) {
-    $('status').textContent = `Error: ${e.message}`;
+    setStatus(() => t('error', { msg: e.message }));
   }
 }
 
@@ -386,38 +393,38 @@ async function measure() {
     const results = await L.withInputMonitors(picked.map((s) => s.track), async () => {
       const meters = picked.map((s) => L.startMeasurement(s.track));
       for (let n = MEASURE_SECONDS; n > 0; n--) {
-        btn.textContent = `● Midiendo… ${n}`;
+        btn.textContent = t('measuring', { n });
         await new Promise((r) => setTimeout(r, 1000));
       }
       return meters.map((m) => m.stop());
     });
     const alive = picked.filter((s) => strips.get(s.id) === s); // por si una pista desapareció mientras medía
     picked.forEach((s, i) => {
-      if (alive.includes(s)) s.setResult(L.analyze({ ...results[i], trimDb: L.trimDb(s.track), gainDb: gains[i], range: s.range(), source: 'any' }));
+      if (!alive.includes(s)) return;
+      s.lastInput = { ...results[i], trimDb: L.trimDb(s.track), gainDb: gains[i], range: s.range(), source: 'any' }; // para retraducir el consejo
+      s.setResult(L.analyze(s.lastInput));
     });
     if (!strips.has(selectedId) && picked[0]) select(picked[0].id);
-    let msg = `Sesión: ${session.name.value ?? session.uid} · medidas ${picked.length} pista(s)`;
-    for (const s of alive) s.autoNote = $('autoTrim').checked ? L.autoTrimNote(s.result, L.trimDb(s.track)) : '';
+    const sname = session.name.value ?? session.uid;
+    const parts = [() => t('stMeasured', { name: sname, n: picked.length })];
+    for (const s of alive) s.autoArgs = $('autoTrim').checked ? [s.result, L.trimDb(s.track)] : undefined;
     if ($('autoTrim').checked) {
       const plan = L.autoTrimPlan(alive.map((s) => ({ track: s.track, result: s.result })));
       if (plan.length) {
         await L.applyTrims(session, plan);
         const list = plan.map((p) => `${p.track.name.value ?? p.track.id} ${L.formatDb(p.db)}`).join(', ');
-        msg += ` · trim automático: ${list} (Cmd+Z para deshacer)`;
+        parts.push(() => t('stAuto', { list }));
       } else {
-        msg += ' · trim automático: nada que cambiar';
+        parts.push(() => t('stAutoNone'));
       }
-      if (alive.some((s) => s.result?.status === 'clip')) msg += ' · no toco el trim de las que saturan: baja el previo';
+      if (alive.some((s) => s.result?.status === 'clip')) parts.push(() => t('stNoTouchClip'));
     }
-    $('status').textContent = msg;
-    $('status').title = msg;
+    setStatus(() => parts.map((f) => f()).join(''));
     renderDetail();
   } catch (e) {
-    $('status').textContent = e.code === 'uasrv.invalid_value'
-      ? 'LUNA no deja activar la escucha de entrada (¿está activa la Apollo?).'
-      : `Error al medir: ${e.message}`;
+    setStatus(() => (e.code === 'uasrv.invalid_value' ? t('errMonitor') : t('errMeasure', { msg: e.message })));
   } finally {
-    btn.textContent = '● Medir';
+    btn.textContent = t('measure');
     setBusy(false);
   }
 }
@@ -431,7 +438,8 @@ async function syncStrips() {
   }
   const mixer = $('mixer');
   $('empty').hidden = rows.length > 0;
-  $('empty').textContent = 'Crea una pista de audio en LUNA con la entrada de tu Apollo.';
+  $('empty').dataset.i18n = 'emptyCreate';
+  $('empty').textContent = t('emptyCreate');
   const loads = [];
   for (const r of rows) {
     let s = strips.get(r.id);
@@ -454,9 +462,10 @@ async function bindSession() {
   selectedId = undefined;
   session = luna.sessions.current();
   if (!session) {
-    $('status').textContent = 'no hay ninguna sesión abierta';
+    setStatus(() => t('noSession'));
     $('empty').hidden = false;
-    $('empty').textContent = 'Abre una sesión en LUNA.';
+    $('empty').dataset.i18n = 'emptyOpen';
+    $('empty').textContent = t('emptyOpen');
     renderDetail();
     renderKnob();
     refreshWarnings();
@@ -464,7 +473,8 @@ async function bindSession() {
   }
   await session.ready();
   await session.tracks.load();
-  $('status').textContent = `Sesión: ${session.name.value ?? session.uid}`;
+  const sname = session.name.value ?? session.uid;
+  setStatus(() => t('session', { name: sname }));
   await Promise.all(session.visibleTracks.map((t) => t.loadStrip()));
   await syncStrips();
   sessionReleases.push(session.tracks.onChange(async () => {
@@ -474,7 +484,22 @@ async function bindSession() {
 }
 
 async function connect() {
-  $('secs').textContent = MEASURE_SECONDS;
+  I18N.init('com.example.ganancia');
+  I18N.apply();
+  I18N.switcher($('lang'));
+  I18N.onChange(() => {
+    for (const s of strips.values()) {
+      I18N.apply(s.el);
+      s.paintHeader();
+      s.paintGain();
+      if (s.lastInput) s.setResult(L.analyze(s.lastInput));
+    }
+    if (!measuring) $('measure').textContent = t('measure');
+    renderKnob();
+    renderDetail();
+    refreshWarnings();
+    setStatus(statusFn);
+  });
 
   $('measure').onclick = measure;
   $('autoTrim').checked = store.get('autoTrim', '0') === '1';
@@ -484,7 +509,7 @@ async function connect() {
       luna = await Luna.connect();
       break;
     } catch (e) {
-      $('status').textContent = e instanceof Luna.NotRunning ? 'esperando a LUNA…' : e.message;
+      setStatus(() => (e instanceof Luna.NotRunning ? t('waiting') : e.message));
       await new Promise((r) => setTimeout(r, 1500));
     }
   }
@@ -493,7 +518,7 @@ async function connect() {
   luna.sessions.focused.onChange(bindSession);
   luna.sessions.items.onChange(bindSession);
   luna.status.onChange(() => {
-    if (luna.status.value === 'disconnected') $('status').textContent = 'reconectando…';
+    if (luna.status.value === 'disconnected') setStatus(() => t('reconnecting'));
   });
   await bindSession();
 }

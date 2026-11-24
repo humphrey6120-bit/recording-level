@@ -27,6 +27,10 @@
     header .actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
     header .auto { font-size: 10px; color: var(--muted); white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 4px; }
     header .auto input { margin: 0; accent-color: var(--accent); }
+    .lang-switch { display: flex; justify-content: flex-end; }
+    .lang-switch button { font: 700 10px -apple-system; background: #26262b; color: #888; border: 1px solid #3c3c44; padding: 2px 7px; border-radius: 0; }
+    .lang-switch button:first-child { border-radius: 4px 0 0 4px; } .lang-switch button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+    .lang-switch button.on { background: var(--accent); border-color: var(--accent); color: #000; }
     #warnings { padding: 6px 12px 0; }
 
     /* Panel del knob: la ganancia del previo de la pista seleccionada. */
@@ -61,7 +65,7 @@
     .strip.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
     .strip.excluded { opacity: .55; }
     .strip .top, .strip .bot { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .strip .include { padding: 3px 7px; font-size: 10px; letter-spacing: .06em; flex: 0 0 64px; }
+    .strip .include { padding: 3px 7px; font-size: 10px; letter-spacing: .06em; flex: 0 0 86px; white-space: nowrap; }
     .strip .include.on { background: #b33; border-color: #d44; color: #fff; }
     .name { background: #e9e3c9; color: #111; font-weight: 700; border-radius: 3px; padding: 2px 6px; max-width: 120px;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -72,7 +76,7 @@
     .gain { font: 700 11px Menlo, monospace; color: #fff; background: #8e1a15; border-radius: 3px; padding: 3px 0; white-space: nowrap; text-align: center; }
     .gain.none { background: #26262b; color: var(--muted); }
 
-    .clip { flex: 0 0 64px; align-self: flex-start; text-align: center; font: 700 10px -apple-system; letter-spacing: .06em; padding: 7px 0; border-radius: 3px; background: #2a1414; color: #6b3b3b; }
+    .clip { flex: 0 0 86px; align-self: flex-start; text-align: center; font: 700 10px -apple-system; letter-spacing: .06em; padding: 7px 0; border-radius: 3px; background: #2a1414; color: #6b3b3b; }
     .clip.on { background: var(--bad); color: #fff; box-shadow: 0 0 6px var(--bad); }
     /* Medidor horizontal, movido con transform (docs/DRAWING.md). */
     .meterwrap { flex: 1; min-width: 80px; display: flex; flex-direction: column; gap: 1px; }
@@ -103,13 +107,14 @@
 <body>
   <header>
     <div class="steps">
-      <div><b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar durante <span id="secs">5</span> s · <b>3</b> Gira la rueda de la Apollo hasta la marca amarilla del knob y repite</div>
+      <div data-i18n-html="steps"><b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar durante 5 s · <b>3</b> Gira la rueda de la Apollo hasta la marca amarilla del knob y repite</div>
       <div id="status">conectando…</div>
     </div>
     <div class="actions">
-      <button id="measure" class="primary" disabled>● Medir</button>
-      <label class="auto" title="Después de cada medición pone en cada pista el trim que deja los picos en -12 dBFS (máximo +12 dB). No toca las que saturan.">
-        <input type="checkbox" id="autoTrim"> Trim automático
+      <div id="lang"></div>
+      <button id="measure" class="primary" disabled data-i18n="measure">● Medir</button>
+      <label class="auto" data-i18n-title="autoTrimTitle" title="Después de cada medición pone en cada pista el trim que deja los picos en -12 dBFS (máximo +12 dB). No toca las que saturan.">
+        <input type="checkbox" id="autoTrim"> <span data-i18n="autoTrim">Trim automático</span>
       </label>
     </div>
   </header>
@@ -164,20 +169,20 @@
     </div>
   </div>
 
-  <div id="mixer"><div id="empty" class="hint">Esperando a LUNA…</div></div>
+  <div id="mixer"><div id="empty" class="hint" data-i18n="waitingLuna">Esperando a LUNA…</div></div>
 
-  <div id="detail"><p class="hint">Pulsa una pista para ver el consejo completo y el trim.</p></div>
+  <div id="detail"><p class="hint" data-i18n="dPick">Pulsa una pista para ver el consejo completo y el trim.</p></div>
 
   <!-- Plantilla de una fila: main.js la copia para cada pista. -->
   <template id="stripTemplate">
     <section class="strip">
       <div class="top">
-        <button class="include" title="Incluir esta pista al medir">MEDIR</button>
+        <button class="include" data-i18n-title="includeTitle" title="Incluir esta pista al medir">MEDIR</button>
         <div class="name"></div>
         <div class="input"></div>
         <div class="res"><span class="icon"></span> <span class="text"></span></div>
         <div class="trim">Trim <b class="trimval">0.0</b></div>
-        <div class="gain none" title="Ganancia del previo de la Apollo">—</div>
+        <div class="gain none" data-i18n-title="gainTitle" title="Ganancia del previo de la Apollo">—</div>
       </div>
       <div class="bot">
         <div class="clip">CLIP</div>
@@ -185,13 +190,15 @@
           <div class="meter"><div class="fill"></div><div class="hold"></div><div class="target"></div></div>
           <div class="ticks"></div>
         </div>
-        <div class="db" title="Pico en dBFS">—</div>
+        <div class="db" data-i18n-title="peakTitle" title="Pico en dBFS">—</div>
       </div>
     </section>
   </template>
 
   <!-- Scripts clásicos (no type="module"): LUNA en Windows carga los add-ons desde file:// -->
   <script src="vendor/luna.global.js"></script>
+  <script src="i18n.js"></script>
+  <script src="strings.js"></script>
   <script src="logic.js"></script>
   <script src="main.js"></script>
 </body>

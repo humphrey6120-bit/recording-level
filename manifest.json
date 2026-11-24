@@ -1,10 +1,10 @@
 {
     "package_name": "Ganancia",
     "id": "com.example.ganancia",
-    "title": "Ganancia",
+    "title": "Ganancia (Gain)",
     "version": "0.1.0",
     "manufacturer": "Juan Bru",
-    "description": "Mide a la vez el nivel de tus pistas (micro, instrumento Hi-Z o línea), muestra la ganancia del previo de la Apollo en un knob y te dice hasta dónde girarlo para llegar a -12 dBFS sin saturar.",
+    "description": "ES: Mide el nivel de tus pistas, muestra la ganancia del previo de la Apollo en un knob y te dice hasta dónde girarlo para llegar a -12 dBFS sin saturar. · EN: Measures your tracks' level, shows the Apollo preamp gain on a knob and tells you how far to turn it to reach -12 dBFS without clipping.",
     "categories": [
         "Recording",
         "Utility"

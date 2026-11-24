@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { Luna } from '@uaudio/luna-builder-sdk';
 
 globalThis.Luna = Luna; // logic.js es un script clásico que lee la global Luna
+await import('../i18n.js'); // los textos: los tests comprueban el español
+await import('../strings.js');
 await import('../logic.js');
 const L = globalThis.AddOnLogic;
 
@@ -503,5 +505,19 @@ describe('Explicación del trim automático', () => {
     expect(L.autoTrimNote(L.analyze({ peakDb: -15, clipped: false }), 0)).toBe('Trim automático: aplicado +3.0 dB.');
     expect(L.autoTrimNote(L.analyze({ peakDb: -40, clipped: false }), 0)).toContain('el máximo');
     expect(L.autoTrimNote(L.analyze({ peakDb: -12.2, clipped: false, trimDb: 3 }), 3)).toContain('sin cambios');
+  });
+});
+
+describe('Inglés', () => {
+  it('el asistente da el consejo en inglés y vuelve al español', () => {
+    I18N.set('en');
+    const r = L.analyze({ peakDb: -18, clipped: false, gainDb: 32 });
+    expect(r.title).toBe('Too low');
+    expect(r.advice).toContain('Raise the preamp gain by about 6 dB');
+    expect(r.advice).toContain('set it to 38 dB');
+    expect(L.shortResult(r)).toEqual({ icon: '⬆️', text: 'Preamp +6' });
+    expect(L.autoTrimNote(L.analyze({ peakDb: -15, clipped: false }), 0)).toBe('Auto trim: applied +3.0 dB.');
+    I18N.set('es');
+    expect(L.analyze({ peakDb: -18, clipped: false }).title).toBe('Demasiado bajo');
   });
 });
