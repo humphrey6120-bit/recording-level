@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Ganancia: el mando del previo con la marca amarilla del objetivo y el arco del recorrido. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26262c"/><stop offset="1" stop-color="#151518"/>
+    </linearGradient>
+    <radialGradient id="skirt" cx="50%" cy="50%" r="50%">
+      <stop offset=".6" stop-color="#9aa3ad" stop-opacity=".16"/>
+      <stop offset=".88" stop-color="#c9d0d8" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#eef2f5" stop-opacity=".55"/>
+    </radialGradient>
+    <radialGradient id="cap" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#4f0c07"/><stop offset=".7" stop-color="#6e150d"/>
+      <stop offset=".93" stop-color="#a02d20"/><stop offset="1" stop-color="#3a0704"/>
+    </radialGradient>
+    <linearGradient id="capLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9c8c" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2e0503"/><stop offset=".3" stop-color="#7a1911"/><stop offset=".48" stop-color="#c0503f"/>
+      <stop offset=".6" stop-color="#6a130c"/><stop offset="1" stop-color="#250402"/>
+    </linearGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+
+  <!-- fondo -->
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <rect x="6" y="6" width="1012" height="1012" rx="218" fill="none" stroke="#3a3a42" stroke-width="4"/>
+
+  <!-- escala de puntos: de -135° a +135° alrededor del centro (512, 540), radio 380 -->
+  <g fill="#eef0f2">
+    <circle cx="243.3" cy="808.7" r="20"/>
+    <circle cx="169.6" cy="704.9" r="13"/>
+    <circle cx="134.4" cy="582.5" r="13"/>
+    <circle cx="141.5" cy="455.4" r="20"/>
+    <circle cx="190.2" cy="337.8" r="13"/>
+    <circle cx="275.1" cy="242.9" r="13"/>
+    <circle cx="386.5" cy="181.3" r="20"/>
+    <circle cx="512.0" cy="160.0" r="20"/>
+    <circle cx="637.5" cy="181.3" r="13"/>
+    <circle cx="748.9" cy="242.9" r="20"/>
+    <circle cx="833.8" cy="337.8" r="13"/>
+    <circle cx="882.5" cy="455.4" r="13"/>
+    <circle cx="889.6" cy="582.5" r="20"/>
+    <circle cx="854.4" cy="704.9" r="13"/>
+    <circle cx="780.7" cy="808.7" r="20"/>
+  </g>
+
+  <!-- arco del recorrido: de la aguja (-50°) a la marca amarilla (+18°), radio 318 -->
+  <path d="M268.4 335.6 A318 318 0 0 1 610.3 237.6" fill="none" stroke="#F7C449" stroke-width="30" stroke-linecap="round" opacity=".95"/>
+  <!-- marca amarilla del objetivo (+18°, radio 380) -->
+  <circle cx="629.4" cy="178.6" r="44" fill="#F7C449" opacity=".55" filter="url(#glow)"/>
+  <circle cx="629.4" cy="178.6" r="30" fill="#F7C449" stroke="#3a2a00" stroke-width="5"/>
+
+  <!-- sombra del mando -->
+  <circle cx="540" cy="575" r="250" fill="#000" opacity=".6" filter="url(#blur)"/>
+
+  <!-- mando, girado a -50° (la aguja apunta a la izquierda del objetivo) -->
+  <g transform="rotate(-50 512 540)">
+    <circle cx="512" cy="540" r="250" fill="url(#skirt)" stroke="#dfe5ea" stroke-opacity=".6" stroke-width="6"/>
+    <circle cx="512" cy="540" r="196" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="9"/>
+    <circle cx="512" cy="540" r="182" fill="url(#cap)" stroke="#250402" stroke-width="6"/>
+    <circle cx="512" cy="540" r="178" fill="url(#capLight)"/>
+    <rect x="486" y="294" width="52" height="492" rx="22" fill="#000" opacity=".35" transform="translate(10 10)"/>
+    <rect x="486" y="294" width="52" height="492" rx="22" fill="url(#wing)" stroke="#1d0201" stroke-width="4"/>
+    <line x1="512" y1="306" x2="512" y2="400" stroke="#f6f3ec" stroke-width="16" stroke-linecap="round"/>
+  </g>
+
+  <!-- brillo fijo del faldón -->
+  <path d="M330 420 A206 206 0 0 1 560 300" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+</svg>

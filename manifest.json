@@ -15,6 +15,7 @@
         "luna"
     ],
     "html": "index.html",
+    "icon": "icon.png",
     "target": "window",
     "floating": true,
     "show_with_session": true,
