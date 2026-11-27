@@ -18,7 +18,22 @@ let statusFn = () => t('connecting'); // el estado se guarda como función para 
 const setStatus = (fn) => { statusFn = fn; const txt = fn(); $('status').textContent = txt; $('status').title = txt; };
 const MEASURE_SECONDS = 5;
 const HOLD_MS = 1500;
-const KEY = (name) => `com.example.ganancia.${name}`; // claves de localStorage con el id del add-on
+const ID = 'com.juanbru.recordinglevel';
+const KEY = (name) => `${ID}.${name}`; // claves de localStorage con el id del add-on
+// Hasta la versión de desarrollo el id era el de ejemplo (com.example.ganancia): se copian una vez sus
+// preferencias (idioma, objetivo, calibración del knob, pistas incluidas) al id nuevo.
+(function migrateStorage(oldId = 'com.example.ganancia') {
+  try {
+    if (localStorage.getItem(`${ID}.migrated`)) return;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k?.startsWith(`${oldId}.`)) continue;
+      const nk = ID + k.slice(oldId.length);
+      if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+    }
+    localStorage.setItem(`${ID}.migrated`, '1');
+  } catch {}
+})();
 
 const store = {
   get(name, fallback) {
@@ -593,7 +608,7 @@ async function bindSession() {
 }
 
 async function connect() {
-  I18N.init('com.example.ganancia');
+  I18N.init(ID);
   I18N.apply();
   I18N.select($('lang'));
   drawKnurl();

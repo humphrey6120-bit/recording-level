@@ -1,10 +1,10 @@
 {
     "package_name": "Recording Level",
-    "id": "com.example.ganancia",
+    "id": "com.juanbru.recordinglevel",
     "title": "Recording Level",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "manufacturer": "Juan Bru",
-    "description": "Mide el nivel de tus pistas, muestra la ganancia del previo de la Apollo en un knob y te dice hasta dónde girarlo para llegar a -12 dBFS sin saturar.",
+    "description": "Measures your tracks' recording level and tells you how far to turn your interface's preamp to reach the target without clipping. With an Apollo it reads the preamp gain from UAD Console and shows it on a knob.",
     "categories": [
         "Recording",
         "Utility"
