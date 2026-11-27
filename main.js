@@ -241,6 +241,29 @@ const polar = (deg, r) => {
   return [C + r * Math.cos(a), C + r * Math.sin(a)];
 };
 
+/** Estrías del borde del faldón (giran con el mando): 72 rayitas entre r=51 y r=57. */
+function drawKnurl() {
+  const g = document.querySelector('#knob .knurl');
+  if (!g || g.childElementCount) return;
+  for (let i = 0; i < 72; i++) {
+    const [x1, y1] = polar(i * 5, 51);
+    const [x2, y2] = polar(i * 5, 57);
+    const l = document.createElementNS(SVG, 'line');
+    l.setAttribute('x1', x1.toFixed(2)); l.setAttribute('y1', y1.toFixed(2));
+    l.setAttribute('x2', x2.toFixed(2)); l.setAttribute('y2', y2.toFixed(2));
+    g.appendChild(l);
+  }
+}
+
+/** Arco del recorrido entre dos ángulos del knob (grados, 0 = arriba), en el radio r. */
+function arcPath(a1, a2, r) {
+  const [x1, y1] = polar(a1, r);
+  const [x2, y2] = polar(a2, r);
+  const large = Math.abs(a2 - a1) > 180 ? 1 : 0;
+  const sweep = a2 > a1 ? 1 : 0;
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${large} ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
 let drawnRange = '';
 /** Dibuja la escala del rango de la pista seleccionada (solo si cambia). */
 function drawScale(range) {
@@ -310,6 +333,16 @@ function renderKnob() {
   else if (Math.abs(p.gainDb - target) <= 1) { tt.textContent = t('kOnTarget', { target }); tt.className = 'ok'; }
   else { tt.textContent = t(p.gainDb < target ? 'kUp' : 'kDown', { target }); tt.className = 'go'; }
   tm.setAttribute('opacity', target === undefined ? '0' : '1');
+  // Recorrido: de la ganancia actual a la marca amarilla (ámbar mientras falta, verde al llegar).
+  const arc = document.querySelector('#knob .tarc');
+  if (target !== undefined && has) {
+    const a1 = L.gainToAngle(p.gainDb, range);
+    const a2 = L.gainToAngle(target, range);
+    const onTarget = Math.abs(p.gainDb - target) <= 1;
+    arc.setAttribute('d', Math.abs(a2 - a1) < 0.5 ? arcPath(a1 - 0.5, a1 + 0.5, 64) : arcPath(a1, a2, 64));
+    arc.classList.toggle('ok', onTarget);
+    arc.setAttribute('opacity', '0.9');
+  } else arc.setAttribute('opacity', '0');
   tm.style.transformOrigin = `${C}px ${C}px`;
   tm.style.transform = `rotate(${L.gainToAngle(target ?? range.min, range)}deg)`;
 }
@@ -561,6 +594,7 @@ async function connect() {
   I18N.init('com.example.ganancia');
   I18N.apply();
   I18N.select($('lang'));
+  drawKnurl();
   I18N.onChange(() => {
     for (const s of strips.values()) {
       I18N.apply(s.el);

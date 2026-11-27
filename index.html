@@ -41,7 +41,10 @@
     #knob { width: 168px; height: 168px; flex: 0 0 auto; }
     #knob .scale circle { fill: #eef0f2; }
     #knob .scale text { fill: #f2f3f4; font: 600 13px Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central; }
-    #knob .rotor { transition: transform .08s linear; }
+    /* LUNA avisa de la ganancia 2-3 veces por segundo al girar la rueda: la aguja se desliza entre avisos. */
+    #knob .rotor { transition: transform .42s cubic-bezier(.25,.8,.3,1); }
+    #knob .tarc { stroke: var(--accent); filter: drop-shadow(0 0 3px rgba(247,196,73,.6)); transition: opacity .2s; }
+    #knob .tarc.ok { stroke: #3ddc84; filter: drop-shadow(0 0 3px rgba(61,220,132,.6)); }
     #knob .tmark { fill: var(--accent); stroke: #3a2a00; stroke-width: 1; filter: drop-shadow(0 0 4px rgba(247,196,73,.9)); transition: transform .2s ease-out; }
     #knobPanel.off #knob .body { opacity: .35; filter: grayscale(.8); }
     #knobPanel .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
@@ -143,55 +146,82 @@
   <div id="knobPanel" class="off">
     <svg id="knob" viewBox="0 0 220 220" aria-hidden="true">
       <defs>
-        <!-- Placa gris pizarra -->
+        <!-- Placa gris pizarra con biselado: más clara arriba, más oscura abajo -->
         <linearGradient id="kPlate" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#58606a"/><stop offset="1" stop-color="#434a53"/>
+          <stop offset="0" stop-color="#5d656f"/><stop offset=".55" stop-color="#4b525b"/><stop offset="1" stop-color="#3c424a"/>
         </linearGradient>
-        <!-- Falda transparente (metacrilato ahumado): más opaca en el borde -->
+        <linearGradient id="kBevel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".45"/>
+        </linearGradient>
+        <radialGradient id="kVignette" cx="50%" cy="45%" r="70%">
+          <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/>
+        </radialGradient>
+        <radialGradient id="kScrew" cx="40%" cy="35%" r="65%">
+          <stop offset="0" stop-color="#c9ced4"/><stop offset=".6" stop-color="#7d848c"/><stop offset="1" stop-color="#3b4047"/>
+        </radialGradient>
+        <!-- Sombra difuminada del mando sobre la placa (luz desde arriba a la izquierda) -->
+        <filter id="kBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+        <!-- Faldón de metacrilato ahumado: más opaco en el borde -->
         <radialGradient id="kSkirt" cx="50%" cy="50%" r="50%">
-          <stop offset=".62" stop-color="#9aa3ad" stop-opacity=".10"/>
-          <stop offset=".9" stop-color="#c9d0d8" stop-opacity=".28"/>
-          <stop offset="1" stop-color="#e6ebf0" stop-opacity=".45"/>
+          <stop offset=".6" stop-color="#9aa3ad" stop-opacity=".12"/>
+          <stop offset=".88" stop-color="#c9d0d8" stop-opacity=".30"/>
+          <stop offset="1" stop-color="#eef2f5" stop-opacity=".5"/>
         </radialGradient>
         <linearGradient id="kSkirtShine" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
-          <stop offset="1" stop-color="#000" stop-opacity=".25"/>
+          <stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".3"/>
         </linearGradient>
-        <!-- Tapa oxblood -->
-        <radialGradient id="kCap" cx="42%" cy="36%" r="72%">
-          <stop offset="0" stop-color="#8c2219"/><stop offset=".55" stop-color="#611109"/><stop offset="1" stop-color="#3d0805"/>
+        <!-- Tapa granate, cóncava: oscura en el centro y con brillo en el borde de arriba -->
+        <radialGradient id="kCap" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#4f0c07"/><stop offset=".7" stop-color="#6e150d"/><stop offset=".93" stop-color="#9a2a1e"/><stop offset="1" stop-color="#3a0704"/>
         </radialGradient>
+        <linearGradient id="kCapLight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff9c8c" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+        </linearGradient>
         <linearGradient id="kWing" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#3a0704"/><stop offset=".35" stop-color="#7d1a12"/><stop offset=".5" stop-color="#a3362b"/>
-          <stop offset=".62" stop-color="#5a0f09"/><stop offset="1" stop-color="#2e0503"/>
+          <stop offset="0" stop-color="#2e0503"/><stop offset=".3" stop-color="#7a1911"/><stop offset=".48" stop-color="#b8473a"/>
+          <stop offset=".6" stop-color="#6a130c"/><stop offset="1" stop-color="#250402"/>
         </linearGradient>
-        <radialGradient id="kShadow" cx="50%" cy="50%" r="50%">
-          <stop offset=".6" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
-        </radialGradient>
       </defs>
+      <!-- Placa -->
       <rect x="2" y="2" width="216" height="216" rx="14" fill="url(#kPlate)"/>
+      <rect x="2" y="2" width="216" height="216" rx="14" fill="url(#kVignette)"/>
+      <rect x="3" y="3" width="214" height="214" rx="13" fill="none" stroke="url(#kBevel)" stroke-width="2.5"/>
+      <g class="screws">
+        <g transform="translate(16 16)"><circle r="5.5" fill="url(#kScrew)" stroke="#2a2e33" stroke-width=".8"/><line x1="-3.6" y1="0" x2="3.6" y2="0" stroke="#2a2e33" stroke-width="1.4" transform="rotate(35)"/></g>
+        <g transform="translate(204 16)"><circle r="5.5" fill="url(#kScrew)" stroke="#2a2e33" stroke-width=".8"/><line x1="-3.6" y1="0" x2="3.6" y2="0" stroke="#2a2e33" stroke-width="1.4" transform="rotate(-20)"/></g>
+        <g transform="translate(16 204)"><circle r="5.5" fill="url(#kScrew)" stroke="#2a2e33" stroke-width=".8"/><line x1="-3.6" y1="0" x2="3.6" y2="0" stroke="#2a2e33" stroke-width="1.4" transform="rotate(80)"/></g>
+        <g transform="translate(204 204)"><circle r="5.5" fill="url(#kScrew)" stroke="#2a2e33" stroke-width=".8"/><line x1="-3.6" y1="0" x2="3.6" y2="0" stroke="#2a2e33" stroke-width="1.4" transform="rotate(10)"/></g>
+      </g>
       <g class="scale"></g>
+      <!-- Recorrido: de la ganancia actual a la marca amarilla -->
+      <path class="tarc" d="" fill="none" stroke-width="5" stroke-linecap="round" opacity="0"/>
       <circle class="tmark" cx="110" cy="38" r="5.5" opacity="0"/>
       <g class="body">
-        <!-- Sombra hacia abajo a la derecha, como con luz desde arriba a la izquierda -->
-        <ellipse cx="124" cy="126" rx="64" ry="62" fill="url(#kShadow)"/>
-        <!-- Falda transparente -->
-        <circle cx="110" cy="110" r="58" fill="url(#kSkirt)" stroke="#dfe5ea" stroke-opacity=".55" stroke-width="1.5"/>
-        <circle cx="110" cy="110" r="58" fill="url(#kSkirtShine)" opacity=".5"/>
-        <circle cx="110" cy="110" r="45" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+        <!-- Sombra difuminada, desplazada abajo a la derecha -->
+        <circle cx="118" cy="120" r="57" fill="#000" opacity=".55" filter="url(#kBlur)"/>
         <g class="rotor">
-          <!-- Tapa -->
-          <circle cx="110" cy="110" r="42" fill="url(#kCap)" stroke="#2a0402" stroke-width="1.5"/>
-          <!-- Aleta en relieve que cruza la tapa y sobresale sobre la falda -->
-          <rect x="104" y="53" width="12" height="114" rx="5" fill="#000" opacity=".3" transform="translate(2 2)"/>
-          <rect x="104" y="53" width="12" height="114" rx="5" fill="url(#kWing)" stroke="#220302" stroke-width="1"/>
-          <line x1="110" y1="56" x2="110" y2="164" stroke="#000" stroke-opacity=".35" stroke-width="1"/>
+          <!-- Faldón con estrías en el borde: gira con el mando -->
+          <circle cx="110" cy="110" r="58" fill="url(#kSkirt)" stroke="#dfe5ea" stroke-opacity=".6" stroke-width="1.4"/>
+          <g class="knurl" stroke="#f1f4f7" stroke-opacity=".35" stroke-width="1.1"></g>
+          <circle cx="110" cy="110" r="45" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2.2"/>
+          <!-- Tapa cóncava -->
+          <circle cx="110" cy="110" r="42" fill="url(#kCap)" stroke="#250402" stroke-width="1.5"/>
+          <circle cx="110" cy="110" r="41" fill="url(#kCapLight)"/>
+          <!-- Aleta en relieve que cruza la tapa y sobresale sobre el faldón -->
+          <rect x="104" y="53" width="12" height="114" rx="5" fill="#000" opacity=".35" transform="translate(2.5 2.5)"/>
+          <rect x="104" y="53" width="12" height="114" rx="5" fill="url(#kWing)" stroke="#1d0201" stroke-width="1"/>
+          <line x1="106.2" y1="57" x2="106.2" y2="163" stroke="#ffb3a6" stroke-opacity=".28" stroke-width="1"/>
+          <line x1="110" y1="56" x2="110" y2="164" stroke="#000" stroke-opacity=".3" stroke-width="1"/>
           <!-- Indicador blanco en el extremo de la aleta -->
-          <line x1="110" y1="57" x2="110" y2="78" stroke="#f4f1ea" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="110" y1="57" x2="110" y2="78" stroke="#f6f3ec" stroke-width="3.6" stroke-linecap="round"/>
         </g>
-        <!-- Brillos fijos -->
-        <ellipse cx="94" cy="88" rx="22" ry="11" fill="#fff" opacity=".10" transform="rotate(-35 94 88)"/>
-        <path d="M70 84 A48 48 0 0 1 120 58" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+        <!-- Brillos fijos del faldón (la luz no gira con el mando) -->
+        <circle cx="110" cy="110" r="58" fill="url(#kSkirtShine)" opacity=".45"/>
+        <path d="M68 86 A48 48 0 0 1 122 57" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="93" cy="87" rx="20" ry="9" fill="#fff" opacity=".09" transform="rotate(-35 93 87)"/>
       </g>
     </svg>
     <div class="info">
