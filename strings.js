@@ -1,4 +1,4 @@
-// Textos de Ganancia en español e inglés. Ver i18n.js.
+// Textos de Recording Level (antes «Ganancia») en siete idiomas. Ver i18n.js.
 I18N.add({
   es: {
     // Página

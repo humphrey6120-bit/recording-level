@@ -1,4 +1,4 @@
-// Ganancia: lógica sin DOM, para que los tests la prueben contra Luna.MockEngine.
+// Recording Level (antes «Ganancia»): lógica sin DOM, para que los tests la prueben contra Luna.MockEngine.
 //
 // Ideas clave (medidas en LUNA 3.1.2 con un tono de 1 kHz de nivel conocido):
 // - track.meter mide PICOS, ANTES del fader y DESPUÉS del trim de entrada (input_trim_*).

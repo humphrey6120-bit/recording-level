@@ -1,4 +1,4 @@
-// Ganancia: una fila por pista de audio y un knob con la ganancia del previo. La lógica está en logic.js.
+// Recording Level (antes «Ganancia»): una fila por pista de audio y un knob con la ganancia del previo. La lógica está en logic.js.
 //
 // - El knob rojo muestra la ganancia del previo de la Apollo de la pista seleccionada, leída de
 //   LUNA. Al girar la rueda de la Apollo, se selecciona sola la pista de ese canal.

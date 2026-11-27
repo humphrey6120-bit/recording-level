@@ -1,4 +1,4 @@
-# Ganancia
+# Recording Level
 
 A LUNA Add On built with `@uaudio/luna-builder-sdk`.
 
