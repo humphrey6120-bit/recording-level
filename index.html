@@ -91,6 +91,8 @@
     .gain, .db { flex: 0 0 64px; width: 64px; }
     .gain { font: 700 11px Menlo, monospace; color: #fff; background: #8e1a15; border-radius: 3px; padding: 3px 0; white-space: nowrap; text-align: center; }
     .gain.none { background: #26262b; color: var(--muted); }
+    /* Otra interfaz (no Apollo): sin knob del previo ni columna de ganancia. */
+    body.generic #knobPanel, body.generic .strip .gain { display: none; }
 
     /* Saturación: el recuadro del pico se pone rojo (antes era el botón CLIP). */
     .db.clipped { background: var(--bad); color: #fff; box-shadow: 0 0 6px var(--bad); }

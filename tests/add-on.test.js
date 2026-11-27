@@ -584,3 +584,48 @@ describe('Botones de la pista (grabar, I, S, M)', () => {
     expect(L.stripButtons(track)).toEqual({ rec: false, input: false, solo: false, mute: false });
   });
 });
+
+describe('Cualquier interfaz (no solo Apollo)', () => {
+  const tk = ({ preamp = false, input = '' } = {}) => ({ hasPreamp: { value: preamp }, inputDesc: { value: input ? { name: input } : null } });
+  const restore = () => { L.apollo = true; };
+
+  it('detecta Apollo si alguna pista entra por un previo de UA', () => {
+    expect(L.sessionHasApollo([tk(), tk({ preamp: true, input: 'MIC/LINE/HIZ 1' })])).toBe(true);
+    expect(L.sessionHasApollo([tk({ input: 'Input 1' }), tk({ input: 'Input 2' })])).toBe(false);
+    expect(L.sessionHasApollo([])).toBe(false);
+  });
+
+  it('con Apollo se miden por defecto las pistas con previo; con otra interfaz, las que tienen entrada', () => {
+    expect(L.defaultIncluded(tk({ preamp: true, input: 'MIC/LINE 2' }), true)).toBe(true);
+    expect(L.defaultIncluded(tk({ input: 'S/PDIF L' }), true)).toBe(false);
+    expect(L.defaultIncluded(tk({ input: 'Input 1' }), false)).toBe(true);
+    expect(L.defaultIncluded(tk(), false)).toBe(false); // sin entrada asignada, ni con otra interfaz
+  });
+
+  it('con otra interfaz el consejo no nombra UAD Console ni la Apollo; con Apollo, sí', () => {
+    const args = { peakDb: -30, clipped: false, trimDb: 0, mode: 'peak', targetDb: -12, toleranceDb: 2, source: 'any' };
+    try {
+      L.apollo = false;
+      const low = L.analyzeLevel(args);
+      expect(low.status).toBe('low');
+      expect(low.advice).toContain('previo de tu interfaz');
+      expect(low.advice).toContain('18 dB');
+      expect(low.advice).not.toMatch(/Apollo|UAD Console/);
+      const clip = L.analyzeLevel({ ...args, peakDb: 0, clipped: true });
+      expect(clip.advice).not.toMatch(/Apollo|UAD Console/);
+      const none = L.analyzeLevel({ ...args, peakDb: undefined });
+      expect(none.advice).not.toMatch(/Apollo/);
+      expect(none.advice).toContain('tu interfaz');
+      L.apollo = true;
+      expect(L.analyzeLevel(args).advice).toContain('Apollo');
+    } finally { restore(); }
+  });
+
+  it('cada texto «Any» existe en los dos idiomas y no nombra la Apollo', () => {
+    for (const lang of ['es', 'en']) {
+      const keys = Object.keys(I18N.dict[lang]).filter((k) => k.endsWith('Any') && k !== 'nsAny');
+      expect(keys.length).toBeGreaterThanOrEqual(7);
+      for (const k of keys) expect(I18N.dict[lang][k], `${lang}.${k}`).not.toMatch(/Apollo|UAD Console/);
+    }
+  });
+});

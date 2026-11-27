@@ -88,7 +88,7 @@ class Strip {
     const trimControl = L.trimControls(t)[0];
     this.releases.push(
       t.name.onChange(() => this.paintHeader()),
-      t.hasPreamp.onChange(() => { this.paintHeader(); refreshWarnings(); }),
+      t.hasPreamp.onChange(() => { updateMode(); this.paintHeader(); refreshWarnings(); }),
       t.inputDesc.onChange(() => { this.paintHeader(); refreshWarnings(); }), // si cambias la entrada en LUNA
       t.meter.onChange(() => this.paintMeter()),
       t.meter.clip.onChange(paintClip),
@@ -130,9 +130,9 @@ class Strip {
     return L.defaultRange();
   }
 
-  /** Incluida al medir: lo que elija el usuario o, si no eligió, si entra por un previo. */
+  /** Incluida al medir: lo que elija el usuario o, si no eligió, lo de por defecto según la interfaz. */
   included() {
-    return this.include ?? this.track.hasPreamp.value === true;
+    return this.include ?? L.defaultIncluded(this.track);
   }
 
   drawTicks() {
@@ -161,9 +161,10 @@ class Strip {
     const pre = tk.hasPreamp.value === true;
     const input = this.q('.input');
     const short = L.shortInput(L.inputName(tk));
-    input.textContent = pre ? `🎙 ${short}` : short === '—' ? t('noInput') : t('inputNoPreamp', { input: short });
+    // Con otra interfaz LUNA no marca ningún previo: se muestra la entrada tal cual, sin "sin previo".
+    input.textContent = short === '—' ? t('noInput') : pre ? `🎙 ${short}` : L.apollo ? t('inputNoPreamp', { input: short }) : short;
     input.title = L.inputName(tk) || '';
-    input.classList.toggle('nopre', !pre);
+    input.classList.toggle('nopre', L.apollo && !pre);
     const inc = this.included();
     const btn = this.q('.include');
     btn.classList.toggle('on', inc);
@@ -473,11 +474,32 @@ async function measure() {
     setStatus(() => parts.map((f) => f()).join(''));
     renderDetail();
   } catch (e) {
-    setStatus(() => (e.code === 'uasrv.invalid_value' ? t('errMonitor') : t('errMeasure', { msg: e.message })));
+    setStatus(() => (e.code === 'uasrv.invalid_value' ? t(L.ak('errMonitor')) : t('errMeasure', { msg: e.message })));
   } finally {
     btn.textContent = t('measure');
     setBusy(false);
   }
+}
+
+// ---------- Interfaz: Apollo o cualquier otra ----------
+/**
+ * Con Apollo (alguna pista entra por un previo de UA): knob del previo y textos de UAD Console.
+ * Con cualquier otra interfaz: sin knob ni columna de ganancia, y consejos en dB para su previo.
+ */
+function updateMode() {
+  const apollo = strips.size === 0 || L.sessionHasApollo([...strips.values()].map((s) => s.track));
+  const changed = apollo !== L.apollo;
+  L.apollo = apollo;
+  document.body.classList.toggle('generic', !apollo);
+  const steps = document.querySelector('[data-i18n-html^="steps"]');
+  if (steps) { steps.dataset.i18nHtml = L.ak('steps'); I18N.apply(steps.parentElement); }
+  if (!changed) return;
+  for (const s of strips.values()) {
+    s.paintHeader();
+    if (s.lastInput) s.setResult(L.analyze(s.lastInput)); // el consejo cambia de texto
+  }
+  renderKnob();
+  refreshWarnings();
 }
 
 // ---------- Pistas y sesión ----------
@@ -489,8 +511,8 @@ async function syncStrips() {
   }
   const mixer = $('mixer');
   $('empty').hidden = rows.length > 0;
-  $('empty').dataset.i18n = 'emptyCreate';
-  $('empty').textContent = t('emptyCreate');
+  $('empty').dataset.i18n = L.ak('emptyCreate');
+  $('empty').textContent = t(L.ak('emptyCreate'));
   const loads = [];
   for (const r of rows) {
     let s = strips.get(r.id);
@@ -502,6 +524,7 @@ async function syncStrips() {
     mixer.appendChild(s.el); // appendChild mueve las que ya estaban: así quedan en el orden de LUNA
   }
   await Promise.all(loads);
+  updateMode();
   if (!strips.has(selectedId)) select([...strips.values()].find((s) => s.included())?.id ?? rows[0]?.id);
   refreshWarnings();
 }

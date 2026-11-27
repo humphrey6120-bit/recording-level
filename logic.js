@@ -19,6 +19,11 @@ const FLOOR_DB = -54;
 
 /** Texto traducido (i18n.js + strings.js); sin ellos, la clave. */
 const tr = (k, p) => (globalThis.I18N ? globalThis.I18N.t(k, p) : k);
+/**
+ * La versión del texto para la interfaz en uso: con Apollo (previos de UA) el texto de siempre;
+ * con cualquier otra interfaz, la variante `<clave>Any` si existe (sin UAD Console ni rueda de la Apollo).
+ */
+const ak = (k) => (AddOnLogic.apollo || !globalThis.I18N?.dict?.es?.[`${k}Any`] ? k : `${k}Any`);
 
 const AddOnLogic = {
   METER_TABLE,
@@ -68,6 +73,23 @@ const AddOnLogic = {
     if (typeof db !== 'number') return '—';
     const r = Math.round(db * 10) / 10;
     return `${r > 0 ? '+' : ''}${r.toFixed(1)} dB`;
+  },
+
+  // ---------- Interfaz: Apollo o cualquier otra ----------
+  /** true si la sesión usa previos de UA (Apollo): knob del previo y textos de UAD Console. */
+  apollo: true,
+
+  /** ¿Hay alguna pista de audio que entre por un previo de UA? Si no, se trata como otra interfaz. */
+  sessionHasApollo(tracks) {
+    return tracks.some((t) => t.hasPreamp?.value === true);
+  },
+
+  /**
+   * Si una pista se mide por defecto (sin que el usuario lo haya elegido): con Apollo, las que
+   * entran por un previo; con otra interfaz (LUNA no marca sus previos), las que tienen una entrada.
+   */
+  defaultIncluded(track, apollo = AddOnLogic.apollo) {
+    return apollo ? track.hasPreamp?.value === true : !!AddOnLogic.inputName(track);
   },
 
   /** Pistas de audio que se pueden medir, con si entran por un previo de la Apollo. */
@@ -386,7 +408,7 @@ const AddOnLogic = {
         status: 'clip',
         preampChangeDb: -down,
         title: tr('tClip'),
-        advice: tr('aClip', { down }) + (source === 'hiz' ? tr('aClipHiz') : ''),
+        advice: tr(ak('aClip'), { down }) + (source === 'hiz' ? tr('aClipHiz') : ''),
       };
     }
     if (Math.abs(change) <= toleranceDb) {
@@ -406,7 +428,7 @@ const AddOnLogic = {
         status: 'hot',
         preampChangeDb: change,
         title: tr('tHot'),
-        advice: tr('aHot', { db: -change }),
+        advice: tr(ak('aHot'), { db: -change }),
       };
     }
     return {
@@ -414,14 +436,14 @@ const AddOnLogic = {
       status: 'low',
       preampChangeDb: change,
       title: tr('tLow'),
-      advice: tr('aLow', { db: change }) + guardNote,
+      advice: tr(ak('aLow'), { db: change }) + guardNote,
     };
   },
 
   /** Qué revisar cuando no llega señal, según lo que haya conectado. */
   noSignalAdvice(source) {
     const key = { mic: 'nsMic', hiz: 'nsHiz', line: 'nsLine', any: 'nsAny' }[source] ?? 'nsAny';
-    return tr('nsWrap', { src: tr(key), common: tr('nsCommon') });
+    return tr('nsWrap', { src: tr(key), common: tr(ak('nsCommon')) });
   },
 
 
@@ -529,4 +551,5 @@ const AddOnLogic = {
   },
 };
 
+AddOnLogic.ak = ak;
 globalThis.AddOnLogic = AddOnLogic;
