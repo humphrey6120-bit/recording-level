@@ -105,6 +105,7 @@ class Strip {
       first = false;
       this.preamp = info;
       this.paintGain();
+      if (this.loaded) updateMode(); // la ficha del previo puede llegar o desaparecer después
       if (calib?.id === this.id && typeof info?.gainDb === 'number') {
         calib.min = Math.min(calib.min ?? info.gainDb, info.gainDb);
         calib.max = Math.max(calib.max ?? info.gainDb, info.gainDb);
@@ -114,6 +115,7 @@ class Strip {
     });
     this.releases.push(stop);
     await stop.first;
+    this.loaded = true;
     paintClip();
     this.paintButtons();
     this.paintHeader();
@@ -123,11 +125,9 @@ class Strip {
 
   /** Rango de ganancia de su entrada: el calibrado si lo hay, si no 30-65. */
   range() {
-    try {
-      const saved = JSON.parse(store.get(`range.${L.inputName(this.track)}`, 'null'));
-      if (L.calibratedRange(saved?.min, saved?.max)) return saved;
-    } catch {}
-    return L.defaultRange();
+    let saved = null;
+    try { saved = JSON.parse(store.get(`range.${L.inputName(this.track)}`, 'null')); } catch {}
+    return L.rangeFor(saved, this.preamp?.gainDb); // se amplía si este Apollo baja de 30 dB
   }
 
   /** Incluida al medir: lo que elija el usuario o, si no eligió, lo de por defecto según la interfaz. */
@@ -520,10 +520,12 @@ async function measure() {
  * Con cualquier otra interfaz: sin knob ni columna de ganancia, y consejos en dB para su previo.
  */
 function updateMode() {
-  const apollo = strips.size === 0 || L.sessionHasApollo([...strips.values()].map((s) => s.track));
+  const apollo = strips.size === 0 || L.sessionHasApollo([...strips.values()]);
   const changed = apollo !== L.apollo;
   L.apollo = apollo;
   document.body.classList.toggle('generic', !apollo);
+  $('mode').dataset.i18n = apollo ? 'modeApollo' : 'modeAny';
+  $('mode').textContent = t($('mode').dataset.i18n);
   const steps = document.querySelector('[data-i18n-html^="steps"]');
   if (steps) { steps.dataset.i18nHtml = L.ak('steps'); I18N.apply(steps.parentElement); }
   if (!changed) return;

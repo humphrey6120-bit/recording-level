@@ -861,3 +861,35 @@ I18N.add({
     "dLevel": "Média aproximada no conversor: {avg}FS"
   }
 });
+
+// Línea del modo (Apollo u otra interfaz), en los siete idiomas.
+I18N.add({
+  "es": {
+    "modeApollo": "Modo Apollo: lee la ganancia del previo de UAD Console.",
+    "modeAny": "Otra interfaz: LUNA no da la ganancia del previo; los consejos van en dB."
+  },
+  "en": {
+    "modeApollo": "Apollo mode: reads the preamp gain from UAD Console.",
+    "modeAny": "Other interface: LUNA doesn’t report the preamp gain; advice is given in dB."
+  },
+  "ca": {
+    "modeApollo": "Mode Apollo: llegeix el guany del previ d'UAD Console.",
+    "modeAny": "Altra interfície: LUNA no dona el guany del previ; els consells van en dB."
+  },
+  "fr": {
+    "modeApollo": "Mode Apollo : lit le gain du préampli depuis UAD Console.",
+    "modeAny": "Autre interface : LUNA ne fournit pas le gain du préampli ; les conseils sont en dB."
+  },
+  "de": {
+    "modeApollo": "Apollo-Modus: liest die Vorverstärkung aus UAD Console.",
+    "modeAny": "Anderes Interface: LUNA meldet die Vorverstärkung nicht; die Ratschläge sind in dB."
+  },
+  "it": {
+    "modeApollo": "Modalità Apollo: legge il guadagno del preamp da UAD Console.",
+    "modeAny": "Altra interfaccia: LUNA non fornisce il guadagno del preamp; i consigli sono in dB."
+  },
+  "pt": {
+    "modeApollo": "Modo Apollo: lê o ganho do pré a partir do UAD Console.",
+    "modeAny": "Outra interface: o LUNA não indica o ganho do pré; os conselhos são em dB."
+  }
+});

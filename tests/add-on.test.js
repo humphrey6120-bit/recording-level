@@ -470,8 +470,8 @@ describe('Rango de la rueda por canal (calibración)', () => {
   it('solo acepta calibraciones con al menos 10 dB de recorrido', () => {
     expect(L.calibratedRange(30, 65)).toEqual(hiz);
     expect(L.calibratedRange(30, 35)).toBeUndefined();
-    expect(L.calibratedRange(10, 65)).toEqual(hiz); // nunca por debajo de 30
-    expect(L.calibratedRange(10, 38)).toBeUndefined(); // de 30 a 38 no llega a 10 dB
+    expect(L.calibratedRange(10, 65)).toEqual({ min: 10, max: 65 }); // otro Apollo que baja de 30
+    expect(L.calibratedRange(32, 38)).toBeUndefined(); // menos de 10 dB de recorrido
     expect(L.calibratedRange(undefined, 65)).toBeUndefined();
   });
 
@@ -590,9 +590,19 @@ describe('Cualquier interfaz (no solo Apollo)', () => {
   const restore = () => { L.apollo = true; };
 
   it('detecta Apollo si alguna pista entra por un previo de UA', () => {
-    expect(L.sessionHasApollo([tk(), tk({ preamp: true, input: 'MIC/LINE/HIZ 1' })])).toBe(true);
-    expect(L.sessionHasApollo([tk({ input: 'Input 1' }), tk({ input: 'Input 2' })])).toBe(false);
+    // Se decide por la ficha del previo que llega de UAD Console, no solo por la marca de LUNA.
+    expect(L.sessionHasApollo([{ preamp: undefined }, { preamp: { gainDb: 46 } }])).toBe(true);
+    expect(L.sessionHasApollo([{ preamp: undefined }, { preamp: null }])).toBe(false);
+    expect(L.sessionHasApollo([{ preamp: { gainDb: undefined } }])).toBe(false); // marcada con previo pero sin ficha
     expect(L.sessionHasApollo([])).toBe(false);
+  });
+
+  it('escala del knob: 30-65 en la Twin; se amplía si el previo informa de menos (otro Apollo)', () => {
+    expect(L.rangeFor(null, 46)).toEqual({ min: 30, max: 65 });
+    expect(L.rangeFor(null, 12)).toEqual({ min: 10, max: 65 });
+    expect(L.rangeFor(null, 68)).toEqual({ min: 30, max: 70 });
+    expect(L.rangeFor({ min: 10, max: 65 }, 40)).toEqual({ min: 10, max: 65 });
+    expect(L.rangeFor(null, undefined)).toEqual({ min: 30, max: 65 });
   });
 
   it('con Apollo se miden por defecto las pistas con previo; con otra interfaz, las que tienen entrada', () => {

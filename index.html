@@ -22,6 +22,8 @@
     header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #1c1c20; border-bottom: 1px solid #2c2c32; }
     header .steps { flex: 1; min-width: 0; line-height: 1.35; }
     header .steps b { color: var(--accent); }
+    header .mode { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    body.generic header .mode { color: #e3b341; }
     #status { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #measure { padding: 9px 16px; font-size: 13px; white-space: nowrap; }
     header .actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
@@ -130,6 +132,7 @@
   <header>
     <div class="steps">
       <div data-i18n-html="steps"><b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar durante 5 s · <b>3</b> Gira la rueda de la Apollo hasta la marca amarilla del knob y repite</div>
+      <div id="mode" class="mode" data-i18n="modeApollo"></div>
       <div id="status">conectando…</div>
     </div>
     <div class="actions">

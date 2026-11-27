@@ -79,9 +79,13 @@ const AddOnLogic = {
   /** true si la sesión usa previos de UA (Apollo): knob del previo y textos de UAD Console. */
   apollo: true,
 
-  /** ¿Hay alguna pista de audio que entre por un previo de UA? Si no, se trata como otra interfaz. */
-  sessionHasApollo(tracks) {
-    return tracks.some((t) => t.hasPreamp?.value === true);
+  /**
+   * ¿Llega de verdad la ficha del previo de un Apollo (UAD Console) en alguna pista? Se mira el dato,
+   * no solo la marca de LUNA: una interfaz que LUNA marque "con previo" sin ficha de Console se trata
+   * como otra interfaz. `items`: [{ preamp }] con lo leído por readPreamp.
+   */
+  sessionHasApollo(items) {
+    return items.some((x) => typeof x?.preamp?.gainDb === 'number');
   },
 
   /**
@@ -106,9 +110,9 @@ const AddOnLogic = {
   },
 
   /**
-   * Rango de ganancia del previo en el knob, en dB. En la Twin del usuario, con previo Unison,
-   * LUNA y Console no bajan de 30 dB, y el usuario quiere que el knob nunca baje de ahí.
-   * Calibrar (girar de tope a tope) puede acortar el rango por arriba o subir el mínimo, nunca bajarlo de 30.
+   * Rango de ganancia del previo en el knob, en dB, por defecto. En la Twin X Gen 1 del usuario, con
+   * previo Unison, LUNA y Console no bajan de 30 dB. Otros Apollo pueden bajar más: entonces la escala
+   * se amplía con lo que informa el aparato (rangeFor) o al calibrar girando de tope a tope.
    */
   GAIN_MIN_DB: 30,
   GAIN_MAX_DB: 65,
@@ -116,12 +120,27 @@ const AddOnLogic = {
     return { min: AddOnLogic.GAIN_MIN_DB, max: AddOnLogic.GAIN_MAX_DB };
   },
 
-  /** Rango calibrado a partir de lo visto al girar, o undefined si no es creíble (menos de 10 dB). */
+  /**
+   * Rango calibrado a partir de lo visto al girar, o undefined si no es creíble (menos de 10 dB).
+   * El mínimo lo dice el aparato: en la Twin del usuario nunca baja de 30, pero otros Apollo sí pueden.
+   */
   calibratedRange(min, max) {
-    if (typeof min !== 'number' || typeof max !== 'number' || max > 80) return undefined;
-    const lo = Math.max(AddOnLogic.GAIN_MIN_DB, min);
-    if (max - lo < 10) return undefined;
-    return { min: lo, max };
+    if (typeof min !== 'number' || typeof max !== 'number' || max > 80 || min < 0) return undefined;
+    if (max - min < 10) return undefined;
+    return { min, max };
+  },
+
+  /**
+   * El rango que se dibuja: el guardado (calibrado) o 30-65, ampliado si el previo informa de una
+   * ganancia fuera de él (otro modelo de Apollo), redondeando a 5 dB.
+   */
+  rangeFor(saved, gainDb) {
+    const base = AddOnLogic.calibratedRange(saved?.min, saved?.max) ?? AddOnLogic.defaultRange();
+    if (typeof gainDb !== 'number') return base;
+    return {
+      min: gainDb < base.min ? Math.max(0, Math.floor(gainDb / 5) * 5) : base.min,
+      max: gainDb > base.max ? Math.ceil(gainDb / 5) * 5 : base.max,
+    };
   },
 
   /** Marcas de la escala: una cada 5 dB; con número los extremos y las decenas que no los pisan. */
