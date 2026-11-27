@@ -560,7 +560,7 @@ async function bindSession() {
 async function connect() {
   I18N.init('com.example.ganancia');
   I18N.apply();
-  I18N.switcher($('lang'));
+  I18N.select($('lang'));
   I18N.onChange(() => {
     for (const s of strips.values()) {
       I18N.apply(s.el);

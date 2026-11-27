@@ -29,6 +29,7 @@
     header .auto input { margin: 0; accent-color: var(--accent); }
     header .auto select { font: 600 10px -apple-system; background: #26262b; color: #ddd; border: 1px solid #3c3c44; border-radius: 4px; padding: 2px 4px; }
     .lang-switch { display: flex; justify-content: flex-end; }
+    #lang { align-self: flex-end; font-size: 11px; padding: 2px 4px; }
     .lang-switch button { font: 700 10px -apple-system; background: #26262b; color: #888; border: 1px solid #3c3c44; padding: 2px 7px; border-radius: 0; }
     .lang-switch button:first-child { border-radius: 4px 0 0 4px; } .lang-switch button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
     .lang-switch button.on { background: var(--accent); border-color: var(--accent); color: #000; }
@@ -129,7 +130,7 @@
       <div id="status">conectando…</div>
     </div>
     <div class="actions">
-      <div id="lang"></div>
+      <select id="lang" aria-label="Language"></select>
       <button id="measure" class="primary" disabled data-i18n="measure">● Medir</button>
       <label class="auto" data-i18n-title="targetTitle" title="Al pulsar Medir, el trim de cada pista se ajusta solo a este objetivo">
         <span data-i18n="target">Objetivo</span> <select id="target"></select>

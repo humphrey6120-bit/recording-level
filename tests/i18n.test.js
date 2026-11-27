@@ -6,15 +6,16 @@ await import('../strings.js');
 const I = globalThis.I18N;
 const vars = (v) => (typeof v === 'function' ? '' : [...String(v).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(','));
 
-describe('Español e inglés', () => {
-  it('las dos lenguas tienen las mismas claves', () => {
-    expect(Object.keys(I.dict.en).sort()).toEqual(Object.keys(I.dict.es).sort());
+describe('Siete idiomas', () => {
+  it('los siete idiomas tienen las mismas claves', () => {
+    expect(I.LANGS).toEqual(['es', 'en', 'ca', 'fr', 'de', 'it', 'pt']);
+    for (const l of I.LANGS) expect(Object.keys(I.dict[l]).sort(), l).toEqual(Object.keys(I.dict.es).sort());
     expect(Object.keys(I.dict.es).length).toBeGreaterThan(0);
   });
 
-  it('cada texto usa las mismas variables en los dos idiomas y ninguno está vacío', () => {
+  it('cada texto usa las mismas variables en todos los idiomas y ninguno está vacío', () => {
     for (const k of Object.keys(I.dict.es)) {
-      expect(vars(I.dict.en[k]), k).toBe(vars(I.dict.es[k]));
+      for (const l of I.LANGS) expect(vars(I.dict[l][k]), `${l}.${k}`).toBe(vars(I.dict.es[k]));
       for (const l of I.LANGS) if (typeof I.dict[l][k] !== 'function') expect(String(I.dict[l][k]).trim(), `${l}.${k}`).not.toBe('');
     }
   });
