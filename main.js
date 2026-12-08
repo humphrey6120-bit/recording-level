@@ -16,7 +16,6 @@ const t = (k, p) => I18N.t(k, p);
 const target = () => L.TARGETS.find((x) => x.id === $('target')?.value) ?? L.TARGETS[0];
 let statusFn = () => t('connecting'); // el estado se guarda como función para traducirlo al cambiar de idioma
 const setStatus = (fn) => { statusFn = fn; const txt = fn(); $('status').textContent = txt; $('status').title = txt; };
-const MEASURE_SECONDS = 5;
 const HOLD_MS = 1500;
 const ID = 'com.juanbru.recordinglevel';
 const KEY = (name) => `${ID}.${name}`; // claves de localStorage con el id del add-on
@@ -488,9 +487,16 @@ async function measure() {
   const gains = picked.map((s) => s.preamp?.gainDb); // la ganancia con la que se mide
   setBusy(true);
   try {
+    const countIn = L.pickOption(store.get('countIn', null), L.COUNT_IN_OPTIONS, L.COUNT_IN_DEFAULT);
+    const seconds = L.pickOption(store.get('duration', null), L.DURATION_OPTIONS, L.DURATION_DEFAULT);
     const results = await L.withInputMonitors(picked.map((s) => s.track), async () => {
+      // Cuenta atrás con la escucha de entrada ya puesta: te oyes mientras te preparas, pero aún no se mide.
+      for (let n = countIn; n > 0; n--) {
+        btn.textContent = t('startsIn', { n });
+        await new Promise((r) => setTimeout(r, 1000));
+      }
       const meters = picked.map((s) => L.startMeasurement(s.track));
-      for (let n = MEASURE_SECONDS; n > 0; n--) {
+      for (let n = seconds; n > 0; n--) {
         btn.textContent = t('measuring', { n });
         await new Promise((r) => setTimeout(r, 1000));
       }
@@ -579,7 +585,9 @@ async function syncStrips() {
   refreshWarnings();
 }
 
+let bindGen = 0; // si LUNA avisa dos veces seguidas, solo cuenta la última
 async function bindSession() {
+  const gen = ++bindGen;
   releaseAll(sessionReleases);
   for (const s of strips.values()) s.destroy();
   strips.clear();
@@ -597,10 +605,13 @@ async function bindSession() {
   }
   await session.ready();
   await session.tracks.load();
+  if (gen !== bindGen) return;
   const sname = session.name.value ?? session.uid;
   setStatus(() => t('session', { name: sname }));
   await Promise.all(session.visibleTracks.map((t) => t.loadStrip()));
+  if (gen !== bindGen) return;
   await syncStrips();
+  if (gen !== bindGen) return;
   sessionReleases.push(session.tracks.onChange(async () => {
     await Promise.all(session.visibleTracks.map((t) => t.loadStrip()));
     await syncStrips();
@@ -643,9 +654,39 @@ async function connect() {
   I18N.onChange(fillTargets);
   $('target').onchange = () => {
     store.set('target', $('target').value);
-    for (const s of strips.values()) s.paintTarget();
+    // Lo ya medido se vuelve a valorar con el objetivo nuevo: consejo, resultado de cada tira y marca del knob.
+    // El trim automático no se repite (ya se aplicó al medir): el detalle ofrece «Aplicar» con el trim para el objetivo nuevo.
+    const tg = target();
+    for (const s of strips.values()) {
+      s.paintTarget();
+      if (s.lastInput) {
+        s.lastInput = L.retarget(s.lastInput, tg);
+        s.autoArgs = undefined; // su nota hablaba del objetivo anterior
+        s.setResult(L.analyze(s.lastInput));
+      }
+    }
     renderDetail();
+    renderKnob();
   };
+  // Cuenta atrás y duración de la medición: se recuerdan en este ordenador.
+  const fillTimes = () => {
+    const fill = (sel, options, key, fallback, label) => {
+      const v = L.pickOption(store.get(key, null), options, fallback);
+      sel.innerHTML = '';
+      for (const n of options) {
+        const o = document.createElement('option');
+        o.value = String(n);
+        o.textContent = label(n);
+        sel.appendChild(o);
+      }
+      sel.value = String(v);
+      sel.onchange = () => store.set(key, sel.value);
+    };
+    fill($('countIn'), L.COUNT_IN_OPTIONS, 'countIn', L.COUNT_IN_DEFAULT, (n) => (n ? t('secs', { n }) : t('countOff')));
+    fill($('duration'), L.DURATION_OPTIONS, 'duration', L.DURATION_DEFAULT, (n) => t('secs', { n }));
+  };
+  fillTimes();
+  I18N.onChange(fillTimes);
   for (;;) {
     try {
       luna = await Luna.connect();
@@ -658,7 +699,12 @@ async function connect() {
   Luna.bindShortcuts(luna);
   await luna.sessions.ready();
   luna.sessions.focused.onChange(bindSession);
-  luna.sessions.items.onChange(bindSession);
+  // La lista de sesiones cambia también al abrir o cerrar otra: solo se empieza de nuevo si cambia la tuya
+  // (así no se pierden las mediciones).
+  luna.sessions.items.onChange(() => {
+    const cur = luna.sessions.current();
+    if (cur !== session && (cur?.uid ?? null) !== (session?.uid ?? null)) bindSession();
+  });
   luna.status.onChange(() => {
     if (luna.status.value === 'disconnected') setStatus(() => t('reconnecting'));
   });

@@ -508,6 +508,45 @@ describe('Explicación del trim automático', () => {
   });
 });
 
+describe('Cambiar el objetivo después de medir (1.1.0)', () => {
+  it('lo medido se vuelve a valorar con el objetivo nuevo, sin medir otra vez', () => {
+    // Medido con picos a -12: pico de -12 con trim 0 → correcto.
+    const medido = { peakDb: -12, avgDb: -20, clipped: false, trimDb: 0, gainDb: 40, mode: 'peak', targetDb: -12 };
+    expect(L.analyze(medido)).toMatchObject({ status: 'ok', targetDb: -12 });
+    // Con picos a -6 ya no está bien: pide subir 6 dB, y la marca del knob va a 46 dB.
+    const a6 = L.analyze(L.retarget(medido, L.TARGETS.find((x) => x.id === 'peak6')));
+    expect(a6).toMatchObject({ status: 'low', targetDb: -6, preampChangeDb: 6 });
+    expect(L.targetGain(a6)).toBe(46);
+    // Con media a -18: sube 2 dB, dentro de la tolerancia → correcto; con media a -20 también.
+    expect(L.analyze(L.retarget(medido, L.TARGETS.find((x) => x.id === 'avg18')))).toMatchObject({ status: 'ok', mode: 'avg', targetDb: -18 });
+    // Lo medido no cambia: solo el objetivo.
+    expect(L.retarget(medido, L.TARGETS[1])).toEqual({ ...medido, targetDb: -10 });
+    expect(L.retarget(undefined, L.TARGETS[0])).toBeUndefined();
+  });
+});
+
+describe('Cuenta atrás y duración (1.1.0)', () => {
+  it('lo guardado vale si está en la lista; si no, el de por defecto (3 s de cuenta, 5 s de medición)', () => {
+    expect(L.COUNT_IN_OPTIONS).toEqual([0, 3, 5]); expect(L.DURATION_OPTIONS).toEqual([5, 10]);
+    expect(L.pickOption('5', L.COUNT_IN_OPTIONS, L.COUNT_IN_DEFAULT)).toBe(5);
+    expect(L.pickOption('0', L.COUNT_IN_OPTIONS, L.COUNT_IN_DEFAULT)).toBe(0);
+    expect(L.pickOption(null, L.COUNT_IN_OPTIONS, L.COUNT_IN_DEFAULT)).toBe(3);
+    expect(L.pickOption('', L.COUNT_IN_OPTIONS, L.COUNT_IN_DEFAULT)).toBe(3);
+    expect(L.pickOption('7', L.DURATION_OPTIONS, L.DURATION_DEFAULT)).toBe(5);
+    expect(L.pickOption('10', L.DURATION_OPTIONS, L.DURATION_DEFAULT)).toBe(10);
+  });
+  it('la pantalla tiene los dos desplegables y la versión es la misma en todas partes', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    expect(src('index.html')).toMatch(/id="countIn"/); expect(src('index.html')).toMatch(/id="duration"/);
+    const v = JSON.parse(src('manifest.json')).version;
+    expect(JSON.parse(src('package.json')).version).toBe(v);
+    for (const x of [...src('index.html').matchAll(/\?v=([\d.]+)/g)].map((m) => m[1])) expect(x).toBe(v);
+    // Los pasos ya no prometen 5 s: la duración se elige.
+    for (const l of I18N.LANGS) expect(I18N.dict[l].steps, l).not.toMatch(/\b5 s\b/);
+  });
+});
+
 describe('Inglés', () => {
   it('el asistente da el consejo en inglés y vuelve al español', () => {
     I18N.set('en');

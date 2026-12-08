@@ -2,7 +2,7 @@
     "package_name": "Recording Level",
     "id": "com.juanbru.recordinglevel",
     "title": "Recording Level",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "manufacturer": "Juan Bru",
     "description": "Measures your tracks' recording level and tells you how far to turn your interface's preamp to reach the target without clipping. With an Apollo it reads the preamp gain from UAD Console and shows it on a knob.",
     "categories": [

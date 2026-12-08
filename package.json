@@ -1,7 +1,7 @@
 {
   "name": "recording-level",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Recording Level, a LUNA Add On built with @uaudio/luna-builder-sdk",
   "scripts": {

@@ -6,13 +6,17 @@ Set the right recording level before you hit record. Recording Level listens to 
 
 ### What it does
 
-- **Measures each track's input** for 5 seconds while you play or sing as loud as you will on the take, using LUNA's own track meter.
+- **Measures each track's input** for 5 or 10 seconds while you play or sing as loud as you will on the take, using LUNA's own track meter.
+- **Count-in before measuring** (3 s by default, 5 s or off): time to pick up your instrument or get to the mic. Input monitoring is already on, so you hear yourself while you get ready.
 - **Tells you what to do with the preamp**: OK, raise or lower it by so many dB, or "it clips, lower it at least X dB". If nothing came in, it lists what to check (cable, input, 48V, Hi-Z jack…).
 - **Sets the input trim automatically** after each measurement, so every track lands on the target (up to +12 dB). Clipping tracks are left alone: the trim can't fix clipping that happens in the preamp.
 - **With an Apollo**: shows the preamp gain of the selected track on a knob and follows it live as you turn the hardware knob, with an arc to the yellow target mark ("Lower to 49 dB"). It also shows 48V, PAD, low cut and phase.
 - Arm, input monitoring, solo and mute buttons on every strip, mirrored with LUNA.
 
 ### Targets
+
+You can change the target after measuring: the advice, each strip's result and the knob's yellow mark are worked out again from what was measured, with no need to measure again.
+
 
 | Target | Use |
 |---|---|
@@ -24,7 +28,7 @@ Set the right recording level before you hit record. Recording Level listens to 
 
 1. Open your session in LUNA and open **Recording Level** from **Add Ons > Windows**.
 2. Put your headphones on and make sure **MEASURE** is on for the tracks you want to set.
-3. Press **Measure** and play or sing as loud as you will on the take for 5 seconds.
+3. Press **Measure**, wait for the count-in and play or sing as loud as you will on the take while it measures (5 s, or 10 s if your loudest part is short and comes and goes).
 4. Follow the advice: turn the preamp (on an Apollo, until the knob reaches the yellow mark), then measure again.
 
 The trim changes Recording Level makes can be undone with Cmd+Z in LUNA.
@@ -39,6 +43,13 @@ The trim changes Recording Level makes can be undone with Cmd+Z in LUNA.
 
 The line under the steps tells you which mode is active. The knob scale is 30–65 dB by default (the Twin X Gen 1 preamp doesn't go below 30 dB); it widens automatically if your Apollo reports a gain outside that range.
 
+### What's new in 1.1.0
+
+- Changing the target after measuring now updates the advice, the strip results and the knob mark (before, they kept the previous target).
+- Count-in before measuring: off, 3 s (default) or 5 s.
+- Measurement length: 5 s (default) or 10 s.
+- Opening or closing another session no longer clears your measurements.
+
 ### Installing
 
 Download **`recording-level.lunaaddon`** from the [latest release](https://github.com/humphrey6120-bit/recording-level/releases/latest) and double-click it; LUNA asks to add it. Open it from **Add Ons > Windows > Recording Level**. Requires LUNA 3.1.2 or later.
@@ -49,7 +60,7 @@ Español, English, Català, Français, Deutsch, Italiano and Português (selecto
 
 ### Limitations
 
-- The level is read from LUNA's track meter, which LUNA sends a few times per second: very short transients between readings can be missed. Play your loudest part for the whole 5 seconds.
+- The level is read from LUNA's track meter, which LUNA sends a few times per second: very short transients between readings can be missed. Play your loudest part for the whole measurement.
 - The average targets are approximate (estimated from the peak readings).
 - Recording Level can't change the preamp itself: you turn it on the interface or in UAD Console.
 
