@@ -30,6 +30,7 @@
     header .auto { font-size: 10px; color: var(--muted); white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 4px; }
     header .auto input { margin: 0; accent-color: var(--accent); }
     header .auto select { font: 600 10px -apple-system; background: #26262b; color: #ddd; border: 1px solid #3c3c44; border-radius: 4px; padding: 2px 4px; }
+    header .times { display: flex; gap: 8px; justify-content: space-between; }
     .lang-switch { display: flex; justify-content: flex-end; }
     #lang { align-self: flex-end; font-size: 11px; padding: 2px 4px; }
     .lang-switch button { font: 700 10px -apple-system; background: #26262b; color: #888; border: 1px solid #3c3c44; padding: 2px 7px; border-radius: 0; }
@@ -131,7 +132,7 @@
 <body>
   <header>
     <div class="steps">
-      <div data-i18n-html="steps"><b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar durante 5 s · <b>3</b> Gira la rueda de la Apollo hasta la marca amarilla del knob y repite</div>
+      <div data-i18n-html="steps"><b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar mientras mide · <b>3</b> Gira la rueda de la Apollo hasta la marca amarilla del knob y repite</div>
       <div id="mode" class="mode" data-i18n="modeApollo"></div>
       <div id="status">conectando…</div>
     </div>
@@ -141,6 +142,10 @@
       <label class="auto" data-i18n-title="targetTitle" title="Al pulsar Medir, el trim de cada pista se ajusta solo a este objetivo">
         <span data-i18n="target">Objetivo</span> <select id="target"></select>
       </label>
+      <div class="times">
+        <label class="auto" data-i18n-title="countInTitle"><span data-i18n="countIn">Cuenta atrás</span> <select id="countIn"></select></label>
+        <label class="auto" data-i18n-title="durationTitle"><span data-i18n="duration">Duración</span> <select id="duration"></select></label>
+      </div>
     </div>
   </header>
   <div id="warnings" class="hint warn"></div>
@@ -270,10 +275,11 @@
   </template>
 
   <!-- Scripts clásicos (no type="module"): LUNA en Windows carga los add-ons desde file:// -->
-  <script src="vendor/luna.global.js?v=1.0.0"></script>
-  <script src="i18n.js?v=1.0.0"></script>
-  <script src="strings.js?v=1.0.0"></script>
-  <script src="logic.js?v=1.0.0"></script>
-  <script src="main.js?v=1.0.0"></script>
+  <script src="vendor/luna.global.js?v=1.2.0"></script>
+  <script src="i18n.js?v=1.2.0"></script>
+  <script src="strings.js?v=1.2.0"></script>
+  <script src="logic.js?v=1.2.0"></script>
+  <script src="tour.js?v=1.2.0"></script>
+  <script src="main.js?v=1.2.0"></script>
 </body>
 </html>

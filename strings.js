@@ -2,8 +2,8 @@
 I18N.add({
   es: {
     // Página
-    steps: '<b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar durante 5 s · <b>3</b> Gira la rueda de la Apollo hasta la marca amarilla del knob y repite',
-    stepsAny: '<b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar durante 5 s · <b>3</b> Ajusta la ganancia del previo de tu interfaz como te diga el consejo y repite',
+    steps: '<b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar mientras mide · <b>3</b> Gira la rueda de la Apollo hasta la marca amarilla del knob y repite',
+    stepsAny: '<b>1</b> Auriculares puestos · <b>2</b> Pulsa <b>Medir</b> y toca o canta lo más fuerte que vayas a grabar mientras mide · <b>3</b> Ajusta la ganancia del previo de tu interfaz como te diga el consejo y repite',
     connecting: 'conectando…',
     waiting: 'esperando a LUNA…',
     reconnecting: 'reconectando…',
@@ -11,6 +11,13 @@ I18N.add({
     session: 'Sesión: {name}',
     measure: '● Medir',
     measuring: '● Midiendo… {n}',
+    startsIn: '● Empieza en {n}…',
+    countIn: 'Cuenta atrás',
+    countInTitle: 'Segundos antes de empezar a medir, para coger el instrumento o ponerte delante del micro. La escucha de entrada ya está activada.',
+    countOff: 'no',
+    duration: 'Duración',
+    durationTitle: 'Cuánto dura la medición. 10 s si tu parte más fuerte no dura 5 s seguidos.',
+    secs: '{n} s',
     autoTrim: 'Trim automático',
     autoTrimTitle: 'Después de cada medición pone en cada pista el trim que deja los picos en -12 dBFS (máximo +12 dB). No toca las que saturan.',
     waitingLuna: 'Esperando a LUNA…',
@@ -130,8 +137,8 @@ I18N.add({
     dLevel: 'Media aprox. en el conversor: {avg}FS',
   },
   en: {
-    steps: '<b>1</b> Headphones on · <b>2</b> Press <b>Measure</b> and play or sing as loud as you will on the take for 5 s · <b>3</b> Turn the Apollo knob to the knob’s yellow mark and repeat',
-    stepsAny: '<b>1</b> Headphones on · <b>2</b> Press <b>Measure</b> and sing or play as loud as you will on the take for 5 s · <b>3</b> Set your interface’s preamp gain as the advice says and repeat',
+    steps: '<b>1</b> Headphones on · <b>2</b> Press <b>Measure</b> and play or sing as loud as you will on the take while it measures · <b>3</b> Turn the Apollo knob to the knob’s yellow mark and repeat',
+    stepsAny: '<b>1</b> Headphones on · <b>2</b> Press <b>Measure</b> and sing or play as loud as you will on the take while it measures · <b>3</b> Set your interface’s preamp gain as the advice says and repeat',
     connecting: 'connecting…',
     waiting: 'waiting for LUNA…',
     reconnecting: 'reconnecting…',
@@ -139,6 +146,13 @@ I18N.add({
     session: 'Session: {name}',
     measure: '● Measure',
     measuring: '● Measuring… {n}',
+    startsIn: '● Starts in {n}…',
+    countIn: 'Count-in',
+    countInTitle: 'Seconds before measuring starts, to pick up your instrument or get to the mic. Input monitoring is already on.',
+    countOff: 'off',
+    duration: 'Length',
+    durationTitle: 'How long the measurement lasts. 10 s if your loudest part does not last 5 s in a row.',
+    secs: '{n} s',
     autoTrim: 'Auto trim',
     autoTrimTitle: 'After each measurement, sets each track’s trim so peaks land at -12 dBFS (+12 dB max). Clipping tracks are left alone.',
     waitingLuna: 'Waiting for LUNA…',
@@ -256,8 +270,8 @@ I18N.add({
 // alguien nativo). Mismas claves y variables que el español (lo comprueba tests/i18n.test.js).
 I18N.add({
   "ca": {
-    "steps": "<b>1</b> Auriculars posats · <b>2</b> Prem <b>Mesurar</b> i toca o canta tan fort com ho faràs a la presa durant 5 s · <b>3</b> Gira la roda de l'Apollo fins a la marca groga del knob i repeteix",
-    "stepsAny": "<b>1</b> Auriculars posats · <b>2</b> Prem <b>Mesurar</b> i canta o toca tan fort com ho faràs a la presa durant 5 s · <b>3</b> Ajusta el guany del previ de la teva interfície com digui el consell i repeteix",
+    "steps": "<b>1</b> Auriculars posats · <b>2</b> Prem <b>Mesurar</b> i toca o canta tan fort com ho faràs a la presa mentre mesura · <b>3</b> Gira la roda de l'Apollo fins a la marca groga del knob i repeteix",
+    "stepsAny": "<b>1</b> Auriculars posats · <b>2</b> Prem <b>Mesurar</b> i canta o toca tan fort com ho faràs a la presa mentre mesura · <b>3</b> Ajusta el guany del previ de la teva interfície com digui el consell i repeteix",
     "connecting": "connectant…",
     "waiting": "esperant LUNA…",
     "reconnecting": "reconnectant…",
@@ -265,6 +279,13 @@ I18N.add({
     "session": "Sessió: {name}",
     "measure": "● Mesurar",
     "measuring": "● Mesurant… {n}",
+    "startsIn": "● Comença en {n}…",
+    "countIn": "Compte enrere",
+    "countInTitle": "Segons abans de començar a mesurar, per agafar l'instrument o posar-te davant del micro. L'escolta d'entrada ja està activada.",
+    "countOff": "no",
+    "duration": "Durada",
+    "durationTitle": "Quant dura la mesura. 10 s si la teva part més forta no dura 5 s seguits.",
+    "secs": "{n} s",
     "autoTrim": "Trim automàtic",
     "autoTrimTitle": "Després de cada mesura, ajusta el trim de cada pista perquè els pics quedin a -12 dBFS (màxim +12 dB). No toca les pistes que saturen.",
     "waitingLuna": "Esperant LUNA…",
@@ -377,8 +398,8 @@ I18N.add({
     "dLevel": "Mitjana aproximada al convertidor: {avg}FS"
   },
   "fr": {
-    "steps": "<b>1</b> Casque sur les oreilles · <b>2</b> Appuyez sur <b>Mesurer</b> et jouez ou chantez aussi fort que pendant la prise durant 5 s · <b>3</b> Tournez le bouton de l'Apollo jusqu'au repère jaune du knob et recommencez",
-    "stepsAny": "<b>1</b> Casque sur les oreilles · <b>2</b> Appuyez sur <b>Mesurer</b> et chantez ou jouez aussi fort que pendant la prise durant 5 s · <b>3</b> Réglez le gain du préampli de votre interface comme l'indique le conseil et recommencez",
+    "steps": "<b>1</b> Casque sur les oreilles · <b>2</b> Appuyez sur <b>Mesurer</b> et jouez ou chantez aussi fort que pendant la prise, le temps de la mesure · <b>3</b> Tournez le bouton de l'Apollo jusqu'au repère jaune du knob et recommencez",
+    "stepsAny": "<b>1</b> Casque sur les oreilles · <b>2</b> Appuyez sur <b>Mesurer</b> et chantez ou jouez aussi fort que pendant la prise, le temps de la mesure · <b>3</b> Réglez le gain du préampli de votre interface comme l'indique le conseil et recommencez",
     "connecting": "connexion…",
     "waiting": "en attente de LUNA…",
     "reconnecting": "reconnexion…",
@@ -386,6 +407,13 @@ I18N.add({
     "session": "Session : {name}",
     "measure": "● Mesurer",
     "measuring": "● Mesure… {n}",
+    "startsIn": "● Début dans {n}…",
+    "countIn": "Décompte",
+    "countInTitle": "Secondes avant le début de la mesure, pour prendre votre instrument ou vous placer devant le micro. L'écoute d'entrée est déjà activée.",
+    "countOff": "non",
+    "duration": "Durée",
+    "durationTitle": "Durée de la mesure. 10 s si votre passage le plus fort ne dure pas 5 s d'affilée.",
+    "secs": "{n} s",
     "autoTrim": "Trim auto",
     "autoTrimTitle": "Après chaque mesure, règle le trim de chaque piste pour que les crêtes soient à -12 dBFS (+12 dB max). Les pistes qui saturent ne sont pas modifiées.",
     "waitingLuna": "En attente de LUNA…",
@@ -498,8 +526,8 @@ I18N.add({
     "dLevel": "Moyenne approx. au convertisseur : {avg}FS"
   },
   "de": {
-    "steps": "<b>1</b> Kopfhörer auf · <b>2</b> Drücke <b>Messen</b> und spiele oder singe 5 s so laut wie bei der Aufnahme · <b>3</b> Dreh den Regler der Apollo bis zur gelben Markierung am Knob und wiederhole",
-    "stepsAny": "<b>1</b> Kopfhörer auf · <b>2</b> Drücke <b>Messen</b> und singe oder spiele 5 s so laut wie bei der Aufnahme · <b>3</b> Stell die Vorverstärkung deines Interfaces wie im Rat angegeben ein und wiederhole",
+    "steps": "<b>1</b> Kopfhörer auf · <b>2</b> Drücke <b>Messen</b> und spiele oder singe während der Messung so laut wie bei der Aufnahme · <b>3</b> Dreh den Regler der Apollo bis zur gelben Markierung am Knob und wiederhole",
+    "stepsAny": "<b>1</b> Kopfhörer auf · <b>2</b> Drücke <b>Messen</b> und singe oder spiele während der Messung so laut wie bei der Aufnahme · <b>3</b> Stell die Vorverstärkung deines Interfaces wie im Rat angegeben ein und wiederhole",
     "connecting": "verbinde…",
     "waiting": "warte auf LUNA…",
     "reconnecting": "verbinde neu…",
@@ -507,6 +535,13 @@ I18N.add({
     "session": "Session: {name}",
     "measure": "● Messen",
     "measuring": "● Messe… {n}",
+    "startsIn": "● Start in {n}…",
+    "countIn": "Vorzähler",
+    "countInTitle": "Sekunden vor Beginn der Messung, um dein Instrument zu nehmen oder ans Mikro zu gehen. Das Eingangsmonitoring ist schon an.",
+    "countOff": "aus",
+    "duration": "Dauer",
+    "durationTitle": "Wie lange gemessen wird. 10 s, wenn deine lauteste Stelle nicht 5 s am Stück dauert.",
+    "secs": "{n} s",
     "autoTrim": "Auto-Trim",
     "autoTrimTitle": "Nach jeder Messung wird der Trim jeder Spur so gesetzt, dass die Spitzen bei -12 dBFS liegen (max. +12 dB). Übersteuerte Spuren bleiben unverändert.",
     "waitingLuna": "Warte auf LUNA…",
@@ -619,8 +654,8 @@ I18N.add({
     "dLevel": "Ungefährer Mittelwert am Wandler: {avg}FS"
   },
   "it": {
-    "steps": "<b>1</b> Cuffie indossate · <b>2</b> Premi <b>Misura</b> e suona o canta forte come durante la ripresa per 5 s · <b>3</b> Gira la manopola dell'Apollo fino al segno giallo del knob e ripeti",
-    "stepsAny": "<b>1</b> Cuffie indossate · <b>2</b> Premi <b>Misura</b> e canta o suona forte come durante la ripresa per 5 s · <b>3</b> Regola il guadagno del preamp della tua interfaccia come dice il consiglio e ripeti",
+    "steps": "<b>1</b> Cuffie indossate · <b>2</b> Premi <b>Misura</b> e suona o canta forte come durante la ripresa mentre misura · <b>3</b> Gira la manopola dell'Apollo fino al segno giallo del knob e ripeti",
+    "stepsAny": "<b>1</b> Cuffie indossate · <b>2</b> Premi <b>Misura</b> e canta o suona forte come durante la ripresa mentre misura · <b>3</b> Regola il guadagno del preamp della tua interfaccia come dice il consiglio e ripeti",
     "connecting": "connessione…",
     "waiting": "in attesa di LUNA…",
     "reconnecting": "riconnessione…",
@@ -628,6 +663,13 @@ I18N.add({
     "session": "Sessione: {name}",
     "measure": "● Misura",
     "measuring": "● Misurazione… {n}",
+    "startsIn": "● Inizia tra {n}…",
+    "countIn": "Conto alla rovescia",
+    "countInTitle": "Secondi prima di iniziare a misurare, per prendere lo strumento o metterti davanti al microfono. L'ascolto dell'ingresso è già attivo.",
+    "countOff": "no",
+    "duration": "Durata",
+    "durationTitle": "Quanto dura la misura. 10 s se la tua parte più forte non dura 5 s di fila.",
+    "secs": "{n} s",
     "autoTrim": "Trim automatico",
     "autoTrimTitle": "Dopo ogni misura, imposta il trim di ogni traccia perché i picchi restino a -12 dBFS (max +12 dB). Le tracce che saturano non vengono toccate.",
     "waitingLuna": "In attesa di LUNA…",
@@ -740,8 +782,8 @@ I18N.add({
     "dLevel": "Media approssimativa al convertitore: {avg}FS"
   },
   "pt": {
-    "steps": "<b>1</b> Auscultadores postos · <b>2</b> Prima <b>Medir</b> e toque ou cante tão alto como na gravação durante 5 s · <b>3</b> Rode o botão da Apollo até à marca amarela do knob e repita",
-    "stepsAny": "<b>1</b> Auscultadores postos · <b>2</b> Prima <b>Medir</b> e cante ou toque tão alto como na gravação durante 5 s · <b>3</b> Ajuste o ganho do pré-amplificador da sua interface como indica o conselho e repita",
+    "steps": "<b>1</b> Auscultadores postos · <b>2</b> Prima <b>Medir</b> e toque ou cante tão alto como na gravação enquanto mede · <b>3</b> Rode o botão da Apollo até à marca amarela do knob e repita",
+    "stepsAny": "<b>1</b> Auscultadores postos · <b>2</b> Prima <b>Medir</b> e cante ou toque tão alto como na gravação enquanto mede · <b>3</b> Ajuste o ganho do pré-amplificador da sua interface como indica o conselho e repita",
     "connecting": "a ligar…",
     "waiting": "à espera do LUNA…",
     "reconnecting": "a voltar a ligar…",
@@ -749,6 +791,13 @@ I18N.add({
     "session": "Sessão: {name}",
     "measure": "● Medir",
     "measuring": "● A medir… {n}",
+    "startsIn": "● Começa em {n}…",
+    "countIn": "Contagem",
+    "countInTitle": "Segundos antes de começar a medir, para pegar no instrumento ou pôr-se em frente ao microfone. A escuta de entrada já está ligada.",
+    "countOff": "não",
+    "duration": "Duração",
+    "durationTitle": "Quanto dura a medição. 10 s se a sua parte mais forte não durar 5 s seguidos.",
+    "secs": "{n} s",
     "autoTrim": "Trim automático",
     "autoTrimTitle": "Depois de cada medição, ajusta o trim de cada faixa para que os picos fiquem em -12 dBFS (máx. +12 dB). As faixas que saturam não são alteradas.",
     "waitingLuna": "À espera do LUNA…",
@@ -891,5 +940,86 @@ I18N.add({
   "pt": {
     "modeApollo": "Modo Apollo: lê o ganho do pré a partir do UAD Console.",
     "modeAny": "Outra interface: o LUNA não indica o ganho do pré; os conselhos são em dB."
+  }
+});
+
+// Tutorial «?» (1.1.0).
+I18N.add({
+  es: {
+    helpTip: 'Tutorial: qué es cada zona', tourStep: 'Paso {i} de {n}', tourPrev: 'Atrás', tourNext: 'Siguiente', tourDone: 'Terminar', tourClose: 'Cerrar',
+    tour1T: 'Cómo se usa', tour1B: 'Tres pasos: ponte los auriculares, pulsa Medir y toca o canta lo más fuerte que vayas a grabar durante 5 segundos, y ajusta la ganancia del previo como te diga.',
+    tour2T: 'Objetivo', tour2B: 'El nivel al que quieres dejar cada pista. Al medir, el trim de cada pista se ajusta solo a este objetivo.',
+    tour3T: 'Medir', tour3B: 'Escucha 5 segundos todas las pistas marcadas para medir a la vez.',
+    tour4T: 'Cada pista', tour4B: 'MEDIR la incluye o la deja fuera. Luego, su entrada, el resultado (✅ bien, ⬆️ sube, ⬇️ baja, ⛔ satura), el trim y la ganancia del previo.\nEn este paso ves un resultado de EJEMPLO si aún no has medido.',
+    tour5T: 'Botones y medidor', tour5B: 'Grabar, escucha de entrada, solo y mute, como en LUNA. La raya amarilla del medidor es el objetivo; la blanca, el pico.',
+    tour6T: 'El previo de la Apollo', tour6B: 'El mando muestra la ganancia actual del previo y la marca amarilla adonde girarlo. Gira la rueda de la Apollo y vuelve a medir.',
+    tour7T: 'El consejo', tour7B: 'Pulsa una pista para ver aquí el consejo completo y su trim.',
+    tour8T: 'Idioma y tutorial', tour8B: 'Cambia el idioma aquí. Este tutorial siempre está en el botón ?.'
+  },
+  en: {
+    helpTip: 'Tutorial: what each area is', tourStep: 'Step {i} of {n}', tourPrev: 'Back', tourNext: 'Next', tourDone: 'Finish', tourClose: 'Close',
+    tour1T: 'How to use it', tour1B: 'Three steps: put your headphones on, press Measure and play or sing as loud as you will record for 5 seconds, then set the preamp gain as it tells you.',
+    tour2T: 'Target', tour2B: 'The level you want each track at. When measuring, each track’s trim is set to this target automatically.',
+    tour3T: 'Measure', tour3B: 'Listens for 5 seconds to all the tracks marked for measuring at once.',
+    tour4T: 'Each track', tour4B: 'MEASURE includes or leaves it out. Then its input, the result (✅ fine, ⬆️ raise, ⬇️ lower, ⛔ clipping), the trim and the preamp gain.\nIn this step you see an EXAMPLE result if you have not measured yet.',
+    tour5T: 'Buttons and meter', tour5B: 'Record, input monitor, solo and mute, as in LUNA. The yellow line on the meter is the target; the white one, the peak.',
+    tour6T: 'The Apollo preamp', tour6B: 'The knob shows the current preamp gain and the yellow mark where to turn it. Turn the Apollo knob and measure again.',
+    tour7T: 'The advice', tour7B: 'Click a track to see the full advice and its trim here.',
+    tour8T: 'Language and tutorial', tour8B: 'Change the language here. This tutorial is always on the ? button.'
+  },
+  ca: {
+    helpTip: 'Tutorial: què és cada zona', tourStep: 'Pas {i} de {n}', tourPrev: 'Enrere', tourNext: 'Següent', tourDone: 'Acabar', tourClose: 'Tancar',
+    tour1T: 'Com s’utilitza', tour1B: 'Tres passos: posa’t els auriculars, prem Mesurar i toca o canta tan fort com gravaràs durant 5 segons, i ajusta el guany del previ com et digui.',
+    tour2T: 'Objectiu', tour2B: 'El nivell al qual vols deixar cada pista. En mesurar, el trim de cada pista s’ajusta sol a aquest objectiu.',
+    tour3T: 'Mesurar', tour3B: 'Escolta 5 segons totes les pistes marcades per mesurar alhora.',
+    tour4T: 'Cada pista', tour4B: 'MESURAR la inclou o la deixa fora. Després, la seva entrada, el resultat (✅ bé, ⬆️ puja, ⬇️ baixa, ⛔ satura), el trim i el guany del previ.\nEn aquest pas veus un resultat d’EXEMPLE si encara no has mesurat.',
+    tour5T: 'Botons i mesurador', tour5B: 'Gravar, escolta d’entrada, solo i mute, com a LUNA. La ratlla groga del mesurador és l’objectiu; la blanca, el pic.',
+    tour6T: 'El previ de l’Apollo', tour6B: 'El comandament mostra el guany actual del previ i la marca groga on girar-lo. Gira la roda de l’Apollo i torna a mesurar.',
+    tour7T: 'El consell', tour7B: 'Prem una pista per veure aquí el consell complet i el seu trim.',
+    tour8T: 'Idioma i tutorial', tour8B: 'Canvia l’idioma aquí. Aquest tutorial sempre és al botó ?.'
+  },
+  fr: {
+    helpTip: 'Tutoriel : ce qu’est chaque zone', tourStep: 'Étape {i} sur {n}', tourPrev: 'Retour', tourNext: 'Suivant', tourDone: 'Terminer', tourClose: 'Fermer',
+    tour1T: 'Comment l’utiliser', tour1B: 'Trois étapes : mettez votre casque, appuyez sur Mesurer et jouez ou chantez aussi fort que vous enregistrerez pendant 5 secondes, puis réglez le gain du préampli comme indiqué.',
+    tour2T: 'Objectif', tour2B: 'Le niveau voulu pour chaque piste. À la mesure, le trim de chaque piste se règle seul sur cet objectif.',
+    tour3T: 'Mesurer', tour3B: 'Écoute pendant 5 secondes toutes les pistes cochées pour la mesure, en même temps.',
+    tour4T: 'Chaque piste', tour4B: 'MESURER l’inclut ou l’exclut. Puis son entrée, le résultat (✅ bien, ⬆️ monter, ⬇️ baisser, ⛔ sature), le trim et le gain du préampli.\nÀ cette étape, vous voyez un résultat d’EXEMPLE si vous n’avez pas encore mesuré.',
+    tour5T: 'Boutons et vumètre', tour5B: 'Enregistrement, écoute d’entrée, solo et mute, comme dans LUNA. Le trait jaune du vumètre est l’objectif ; le blanc, la crête.',
+    tour6T: 'Le préampli de l’Apollo', tour6B: 'Le bouton montre le gain actuel du préampli et la marque jaune où le tourner. Tournez la molette de l’Apollo et mesurez à nouveau.',
+    tour7T: 'Le conseil', tour7B: 'Cliquez sur une piste pour voir ici le conseil complet et son trim.',
+    tour8T: 'Langue et tutoriel', tour8B: 'Changez la langue ici. Ce tutoriel est toujours sur le bouton ?.'
+  },
+  de: {
+    helpTip: 'Tutorial: was jeder Bereich zeigt', tourStep: 'Schritt {i} von {n}', tourPrev: 'Zurück', tourNext: 'Weiter', tourDone: 'Fertig', tourClose: 'Schließen',
+    tour1T: 'So geht’s', tour1B: 'Drei Schritte: Kopfhörer auf, Messen drücken und 5 Sekunden so laut spielen oder singen, wie du aufnehmen wirst, dann den Vorverstärker so einstellen, wie es angezeigt wird.',
+    tour2T: 'Ziel', tour2B: 'Der Pegel, auf den jede Spur soll. Beim Messen wird der Trim jeder Spur automatisch auf dieses Ziel gesetzt.',
+    tour3T: 'Messen', tour3B: 'Hört 5 Sekunden lang alle zum Messen markierten Spuren gleichzeitig an.',
+    tour4T: 'Jede Spur', tour4B: 'MESSEN nimmt sie auf oder lässt sie aus. Dann ihr Eingang, das Ergebnis (✅ gut, ⬆️ höher, ⬇️ niedriger, ⛔ übersteuert), der Trim und die Vorverstärkung.\nIn diesem Schritt siehst du ein BEISPIEL-Ergebnis, falls du noch nicht gemessen hast.',
+    tour5T: 'Tasten und Anzeige', tour5B: 'Aufnahme, Eingangsabhöre, Solo und Mute, wie in LUNA. Der gelbe Strich in der Anzeige ist das Ziel, der weiße der Spitzenpegel.',
+    tour6T: 'Der Apollo-Vorverstärker', tour6B: 'Der Regler zeigt die aktuelle Vorverstärkung und die gelbe Marke, wohin er gedreht werden soll. Dreh am Apollo-Rad und miss erneut.',
+    tour7T: 'Der Rat', tour7B: 'Klicke eine Spur an, um hier den ganzen Rat und ihren Trim zu sehen.',
+    tour8T: 'Sprache und Tutorial', tour8B: 'Hier änderst du die Sprache. Dieses Tutorial ist immer unter dem ?-Knopf.'
+  },
+  it: {
+    helpTip: 'Tutorial: cos’è ogni zona', tourStep: 'Passo {i} di {n}', tourPrev: 'Indietro', tourNext: 'Avanti', tourDone: 'Fine', tourClose: 'Chiudi',
+    tour1T: 'Come si usa', tour1B: 'Tre passi: metti le cuffie, premi Misura e suona o canta forte quanto registrerai per 5 secondi, poi regola il guadagno del preamp come ti dice.',
+    tour2T: 'Obiettivo', tour2B: 'Il livello a cui vuoi portare ogni traccia. Misurando, il trim di ogni traccia si regola da solo su questo obiettivo.',
+    tour3T: 'Misura', tour3B: 'Ascolta per 5 secondi tutte le tracce segnate per la misura, insieme.',
+    tour4T: 'Ogni traccia', tour4B: 'MISURA la include o la esclude. Poi il suo ingresso, il risultato (✅ bene, ⬆️ alza, ⬇️ abbassa, ⛔ satura), il trim e il guadagno del preamp.\nIn questo passo vedi un risultato di ESEMPIO se non hai ancora misurato.',
+    tour5T: 'Pulsanti e meter', tour5B: 'Registra, ascolto d’ingresso, solo e mute, come in LUNA. La linea gialla del meter è l’obiettivo; quella bianca, il picco.',
+    tour6T: 'Il preamp dell’Apollo', tour6B: 'La manopola mostra il guadagno attuale del preamp e il segno giallo dove girarla. Gira la rotella dell’Apollo e misura di nuovo.',
+    tour7T: 'Il consiglio', tour7B: 'Premi una traccia per vedere qui il consiglio completo e il suo trim.',
+    tour8T: 'Lingua e tutorial', tour8B: 'Cambia la lingua qui. Questo tutorial è sempre sul pulsante ?.'
+  },
+  pt: {
+    helpTip: 'Tutorial: o que é cada zona', tourStep: 'Passo {i} de {n}', tourPrev: 'Voltar', tourNext: 'Seguinte', tourDone: 'Terminar', tourClose: 'Fechar',
+    tour1T: 'Como se usa', tour1B: 'Três passos: põe os auscultadores, carrega em Medir e toca ou canta tão alto como vais gravar durante 5 segundos, e ajusta o ganho do pré como te indicar.',
+    tour2T: 'Objetivo', tour2B: 'O nível a que queres deixar cada faixa. Ao medir, o trim de cada faixa ajusta-se sozinho a este objetivo.',
+    tour3T: 'Medir', tour3B: 'Ouve durante 5 segundos todas as faixas marcadas para medir, ao mesmo tempo.',
+    tour4T: 'Cada faixa', tour4B: 'MEDIR inclui-a ou deixa-a de fora. Depois, a sua entrada, o resultado (✅ bem, ⬆️ sobe, ⬇️ baixa, ⛔ satura), o trim e o ganho do pré.\nNeste passo vês um resultado de EXEMPLO se ainda não mediste.',
+    tour5T: 'Botões e medidor', tour5B: 'Gravar, escuta de entrada, solo e mute, como no LUNA. A linha amarela do medidor é o objetivo; a branca, o pico.',
+    tour6T: 'O pré da Apollo', tour6B: 'O botão mostra o ganho atual do pré e a marca amarela para onde o rodar. Roda o botão da Apollo e volta a medir.',
+    tour7T: 'O conselho', tour7B: 'Carrega numa faixa para ver aqui o conselho completo e o seu trim.',
+    tour8T: 'Idioma e tutorial', tour8B: 'Muda o idioma aqui. Este tutorial está sempre no botão ?.'
   }
 });

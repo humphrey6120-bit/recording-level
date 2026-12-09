@@ -37,6 +37,24 @@ const AddOnLogic = {
     { id: 'avg18', mode: 'avg', db: -18, key: 'tgAvg18' },
     { id: 'avg20', mode: 'avg', db: -20, key: 'tgAvg20' },
   ],
+  /** Cuenta atrás antes de medir (s): tiempo para coger el instrumento o llegar al micro. 0 = sin cuenta. */
+  COUNT_IN_OPTIONS: [0, 3, 5],
+  COUNT_IN_DEFAULT: 3,
+  /** Duración de la medición (s). */
+  DURATION_OPTIONS: [5, 10],
+  DURATION_DEFAULT: 5,
+  /** Un valor guardado (texto o número) si está en la lista; si no, el de por defecto. */
+  pickOption(value, options, fallback) {
+    const n = Number(value);
+    return value !== null && value !== '' && options.includes(n) ? n : fallback;
+  },
+  /**
+   * Lo medido, con otro objetivo: para volver a pedir consejo al cambiar el objetivo sin medir otra vez.
+   * Se guarda el trim que había al medir, que es el que corresponde a los picos medidos.
+   */
+  retarget(input, tg) {
+    return input && { ...input, mode: tg.mode, targetDb: tg.db };
+  },
   /** Con objetivo de media, el trim nunca deja los picos por encima de esto. */
   PEAK_GUARD_DB: -1,
   TOLERANCE_DB: 2,
