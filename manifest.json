@@ -9,16 +9,14 @@
         "Recording",
         "Utility"
     ],
-    "sdk_version": "3.1.2",
+    "sdk_version": "3.1.3",
     "min_luna_version": "3.1.2",
-    "engines": [
-        "luna"
-    ],
     "html": "index.html",
     "icon": "icon.png",
     "target": "window",
     "floating": true,
     "show_with_session": true,
+    "unload_on_close": false,
     "width": 470,
     "height": 640,
     "min_width": 440,
