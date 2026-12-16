@@ -48,7 +48,7 @@ const store = {
 // add-on. localStorage sigue siendo la copia rápida que se lee al abrir; LUNA guarda un registro `prefs`
 // con las claves globales (SYNCED). Al conectar, si LUNA tiene valores que aquí faltan o difieren (tras una
 // actualización), se copian y se recarga la página una vez para aplicarlos; las que solo había aquí se suben.
-const SYNCED = (name) => ['target', 'countIn', 'duration', 'lang'].includes(name) || name.startsWith('range.');
+const SYNCED = (name) => ['target', 'countIn', 'duration', 'lang', 'tourSeen'].includes(name) || name.startsWith('range.');
 let lunaPrefs = null;
 let prefsTimer = 0;
 const prefsDirty = new Set(); // cambiadas en esta página antes de conectar: no las pisa LUNA
@@ -688,6 +688,7 @@ function initTour() {
       if (s) select(s.id);
     },
     onEnd() {
+      prefsDirty.add('tourSeen'); savePrefs(); // visto también en LUNA: tras actualizar no vuelve a salir
       if (demoStrip && strips.get(demoStrip.id) === demoStrip) demoStrip.setResult(undefined);
       demoStrip = null; if (demoSel && strips.has(demoSel)) select(demoSel); else renderDetail();
     },
