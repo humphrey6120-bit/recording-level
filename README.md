@@ -45,11 +45,19 @@ Your settings (target, count-in, measurement length, language and knob calibrati
 
 The line under the steps tells you which mode is active. The knob scale is 30–65 dB by default (the Twin X Gen 1 preamp doesn't go below 30 dB); it widens automatically if your Apollo reports a gain outside that range.
 
-### What's new in 1.1.0
+### What's new
 
-- Changing the target after measuring now updates the advice, the strip results and the knob mark (before, they kept the previous target).
+**1.2.1**
+- Your settings are kept in LUNA, so updating the add-on doesn't reset them.
+- Closing the window during a measurement no longer leaves input monitoring on.
+- The tutorial doesn't come back after an update once you have closed it.
+- Built with the LUNA Builder SDK 3.1.3, for LUNA 3.1.3.
+
+**1.2.0**
+- Changing the target after measuring now updates the advice, the strip results and the knob mark.
 - Count-in before measuring: off, 3 s (default) or 5 s.
 - Measurement length: 5 s (default) or 10 s.
+- Built-in tutorial (the **?** button).
 - Opening or closing another session no longer clears your measurements.
 
 ### Installing
