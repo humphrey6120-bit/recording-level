@@ -40,8 +40,61 @@ const store = {
   },
   set(name, value) {
     try { localStorage.setItem(KEY(name), String(value)); } catch {}
+    if (SYNCED(name)) { prefsDirty.add(name); savePrefs(); }
   },
 };
+
+// Preferencias también en LUNA (luna.storage, SDK 3.1.3): localStorage puede vaciarse al actualizar el
+// add-on. localStorage sigue siendo la copia rápida que se lee al abrir; LUNA guarda un registro `prefs`
+// con las claves globales (SYNCED). Al conectar, si LUNA tiene valores que aquí faltan o difieren (tras una
+// actualización), se copian y se recarga la página una vez para aplicarlos; las que solo había aquí se suben.
+const SYNCED = (name) => ['target', 'countIn', 'duration', 'lang', 'tourSeen'].includes(name) || name.startsWith('range.');
+let lunaPrefs = null;
+let prefsTimer = 0;
+const prefsDirty = new Set(); // cambiadas en esta página antes de conectar: no las pisa LUNA
+function localPrefs() {
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(`${ID}.`) && SYNCED(k.slice(ID.length + 1))) out[k.slice(ID.length + 1)] = localStorage.getItem(k);
+    }
+  } catch {}
+  return out;
+}
+function flushPrefs() {
+  clearTimeout(prefsTimer);
+  prefsTimer = 0;
+  if (lunaPrefs) lunaPrefs.set('prefs', localPrefs()).catch(() => {});
+}
+function savePrefs() {
+  if (!lunaPrefs) return;
+  clearTimeout(prefsTimer);
+  prefsTimer = setTimeout(flushPrefs, 300);
+}
+/** Lee las preferencias guardadas en LUNA. Devuelve true si va a recargar la página para aplicarlas. */
+async function syncPrefs() {
+  let changed = false;
+  try {
+    const ctx = luna.storage.context(ID);
+    const saved = await ctx.get('prefs');
+    if (saved && typeof saved === 'object') {
+      for (const [k, v] of Object.entries(saved)) {
+        if (!SYNCED(k) || typeof v !== 'string' || prefsDirty.has(k)) continue;
+        try { if (localStorage.getItem(`${ID}.${k}`) !== v) { localStorage.setItem(`${ID}.${k}`, v); changed = true; } } catch {}
+      }
+    }
+    lunaPrefs = ctx;
+    await ctx.set('prefs', localPrefs());
+  } catch { lunaPrefs = null; return false; } // sin luna.storage: se queda con localStorage
+  // Una sola recarga seguida: la marca solo queda puesta entre la recarga y la conexión siguiente.
+  let reloaded = false;
+  try { reloaded = sessionStorage.getItem(`${ID}.prefsReloaded`) === '1'; sessionStorage.removeItem(`${ID}.prefsReloaded`); } catch {}
+  if (!changed || reloaded) return false;
+  try { sessionStorage.setItem(`${ID}.prefsReloaded`, '1'); } catch {}
+  location.reload();
+  return true;
+}
 
 let luna;
 let session;
@@ -635,6 +688,7 @@ function initTour() {
       if (s) select(s.id);
     },
     onEnd() {
+      prefsDirty.add('tourSeen'); savePrefs(); // visto también en LUNA: tras actualizar no vuelve a salir
       if (demoStrip && strips.get(demoStrip.id) === demoStrip) demoStrip.setResult(undefined);
       demoStrip = null; if (demoSel && strips.has(demoSel)) select(demoSel); else renderDetail();
     },
@@ -646,6 +700,7 @@ function initTour() {
 
 async function connect() {
   I18N.init(ID);
+  I18N.onChange(() => { prefsDirty.add('lang'); savePrefs(); });
   I18N.apply();
   I18N.select($('lang'));
   drawKnurl();
@@ -723,12 +778,14 @@ async function connect() {
       await new Promise((r) => setTimeout(r, 1500));
     }
   }
+  if (await syncPrefs()) return;
+  window.addEventListener('pagehide', flushPrefs);
   Luna.bindShortcuts(luna);
   await luna.sessions.ready();
   luna.sessions.focused.onChange(bindSession);
   // La lista de sesiones cambia también al abrir o cerrar otra: solo se empieza de nuevo si cambia la tuya
   // (así no se pierden las mediciones).
-  luna.sessions.items.onChange(() => {
+  luna.sessions.onChange(() => {
     const cur = luna.sessions.current();
     if (cur !== session && (cur?.uid ?? null) !== (session?.uid ?? null)) bindSession();
   });

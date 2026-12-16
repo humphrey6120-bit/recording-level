@@ -33,6 +33,8 @@ You can change the target after measuring: the advice, each strip's result and t
 
 The trim changes Recording Level makes can be undone with Cmd+Z in LUNA.
 
+Your settings (target, count-in, measurement length, language and knob calibration) are kept in LUNA's own preferences, so updating Recording Level doesn't reset them. Closing the window while it measures doesn't leave input monitoring on: the measurement finishes in the background and puts it back as it was.
+
 ### Compatibility
 
 | Interface | How it works | Tested |
