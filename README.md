@@ -47,6 +47,9 @@ The line under the steps tells you which mode is active. The knob scale is 30–
 
 ### What's new
 
+**1.2.4**
+- Version number update so UA Universe picks up the latest release. No change in how it works.
+
 **1.2.1**
 - Your settings are kept in LUNA, so updating the add-on doesn't reset them.
 - Closing the window during a measurement no longer leaves input monitoring on.
